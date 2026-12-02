@@ -21,7 +21,7 @@ jobs:
                       req = urllib.request.Request(base + route, headers={'Cache-Control': 'no-cache'})
                       with urllib.request.urlopen(req, timeout=12) as response:
                           html = response.read(500000).decode()
-                      assert 'id="shop-rows"' in html and '20261202-vitrine2' in html, route
+                      assert 'id="shop-rows"' in html and '20261202-combos-poster' in html, route
                   print('Versões da DPlay e NoxPlay confirmadas', flush=True)
                   break
               except Exception as exc:
@@ -52,6 +52,24 @@ jobs:
                       browser.get(base+route)
                       def one(css): return browser.find_element(By.CSS_SELECTOR,css)
                       wait.until(lambda _: browser.find_elements(By.CSS_SELECTOR,'#shop-rows .shop-tile'))
+                      tickets = browser.find_elements(By.CSS_SELECTOR,'.combo-posters .combo-ticket')
+                      assert len(tickets) == 2, brand
+                      for index,(units,price) in enumerate([(5,10),(7,15)]):
+                          ticket = browser.find_elements(By.CSS_SELECTOR,'.combo-ticket')[index]
+                          assert ticket.find_element(By.CSS_SELECTOR,'.ticket-rank').text == str(index+1)
+                          assert ticket.find_element(By.CSS_SELECTOR,'.ticket-price').text == f'R$ {price},00'
+                          cover = ticket.find_element(By.CSS_SELECTOR,'.ticket-cover')
+                          assert 1.40 < cover.size['height']/cover.size['width'] < 1.60, brand
+                          wait.until(lambda _: browser.execute_script('return arguments[0].complete && arguments[0].naturalWidth > 0',cover.find_element(By.TAG_NAME,'img')))
+                          ticket.find_element(By.CSS_SELECTOR,'.ticket-plus').click()
+                          target = (f'#pacote-combo_{units}_{price}' if brand == 'DPlay' else f'#combo-{units}')
+                          assert browser.current_url.endswith(target), browser.current_url
+                          pack = wait.until(lambda _: browser.find_element(By.CSS_SELECTOR,target))
+                          assert f'{units} séries' in pack.text.lower()
+                          assert pack.find_element(By.TAG_NAME,'button').is_displayed()
+                          browser.get(base+route)
+                          wait.until(lambda _: browser.find_elements(By.CSS_SELECTOR,'#shop-rows .shop-tile'))
+                      print(brand,width,'capas, preços e seleção dos combos 5 e 7 OK',flush=True)
                       title = one('.shop-poster-title').text
                       assert title and browser.execute_script('return document.documentElement.scrollWidth <= innerWidth+1'), brand
                       if width == 390:
