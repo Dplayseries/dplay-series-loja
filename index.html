@@ -9,38 +9,23 @@
 
 
 
-<link rel="stylesheet" href="./dplay.css?v=20261122-combos-topo-fofo">
+<link rel="stylesheet" href="./dplay.css?v=20261202-vitrine">
 </head>
-<body class="dplay-neon">
+<body class="dplay-neon shop-home">
 <a class="skip-link" href="#destaques">Pular para o catálogo</a>
-<header class="top"><div class="top-inner"><a class="brand" href="#inicio" aria-label="DPlay Series início"><img src="dplay-identidade.png" alt="Identidade DPlay"><span>DPLAY <span>|</span> Loja <span aria-hidden="true">♥</span></span></a><div class="top-actions"><span class="top-premium">SEU MOMENTO DPLAY</span><button type="button" class="search-shortcut" aria-label="Ir para pesquisa" onclick="document.getElementById('busca-topo').scrollIntoView({behavior:'smooth',block:'start'});setTimeout(()=>document.getElementById('pesquisar-series').focus(),350)"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg></button><a class="top-link wallet-link" href="./carteira.html">◇ Minha carteira</a><a class="top-link" href="./streaming.html" aria-label="Já comprei, minhas séries">Já comprei · Minhas séries</a><a class="top-link" href="https://t.me/dplaysuporteoficial" target="_blank" rel="noopener noreferrer">Fale com a DPlay ↗</a></div></div></header>
-<div class="search-topbar" id="busca-topo"><div class="search-topbar-inner"><label class="search-area" for="pesquisar-series"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-4-4"></path></svg><input id="pesquisar-series" type="search" placeholder="Qual história você procura?" autocomplete="off" enterkeyhint="search" aria-label="Pesquisar séries"><button id="limpar-pesquisa" class="search-clear" type="button" aria-label="Limpar pesquisa" hidden>×</button></label><section id="title-suggestions" class="search-preview" aria-label="Sugestões de séries" hidden></section></div></div>
-<main class="wrap" id="inicio">
-<div class="welcome-line"><span>SEU CANTINHO DE HISTÓRIAS</span><span>PREPARE A PIPOCA, A ESCOLHA É SUA</span></div>
-
-<section class="dplay-showcase" aria-labelledby="boas-vindas">
-  <div class="dplay-showcase-art"><img src="dplay-banner-premium.webp" alt="DPlay Entretenimento — seu universo de séries e histórias" width="960" height="540" fetchpriority="high" decoding="async"></div>
-  <div class="hero-copy">
-    <span class="eyebrow hero-tag">♡ SEU CANTINHO DE HISTÓRIAS</span>
-    <h1 id="boas-vindas">Bem-vindo à <span>DPlay!</span></h1>
-    <p class="hero-subtitle">Histórias que aquecem<br>o coração. ♡</p>
-    <div class="hero-actions"><a class="dplay-showcase-button" href="#destaques">Escolher minha história <span aria-hidden="true">↗</span></a><a class="hero-secondary" href="#combos">♡ Ver combos</a></div>
-  
-    <div class="hero-benefits"><span>◇ Pagamento via Pix</span><span>♡ Suporte por perto</span><span>▶ Acesso digital</span></div>
-  </div>
-  
-</section>
-
+<header class="shop-header"><div class="shop-wrap shop-bar-inner">
+<details class="shop-menu" id="shop-menu"><summary aria-label="Menu da loja"><svg class="shop-glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18M3 12h18M3 19h18"/></svg></summary><nav class="shop-menu-box" aria-label="Menu da loja"><a href="./">Início</a><a href="#destaques">Catálogo completo</a><a href="./carteira.html">Combos e carteira</a><a href="./streaming.html">Meus acessos</a><a href="https://t.me/dplaysuporteoficial" target="_blank" rel="noopener noreferrer">Suporte</a></nav></details>
+<a class="shop-brand" href="./" aria-label="Página inicial"><img src="./dplay-identidade.png" alt="" width="34" height="34"><strong>D<span>Play</span></strong></a>
+<button id="shop-search-toggle" class="shop-icon" type="button" aria-label="Pesquisar séries" aria-expanded="false" aria-controls="shop-search"><svg class="shop-glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 21l-5.2-5.2 M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0"/></svg></button>
+</div><div id="shop-search" class="shop-wrap shop-search" hidden><div class="search-topbar" id="busca-topo"><div class="search-topbar-inner"><label class="search-area" for="pesquisar-series"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-4-4"></path></svg><input id="pesquisar-series" type="search" placeholder="Qual história você procura?" autocomplete="off" enterkeyhint="search" aria-label="Pesquisar séries"><button id="limpar-pesquisa" class="search-clear" type="button" aria-label="Limpar pesquisa" hidden>×</button></label><section id="title-suggestions" class="search-preview" aria-label="Sugestões de séries" hidden></section></div></div></div></header>
+<main id="inicio"><h1 class="shop-sr">Loja DPlay Series</h1>
 <p id="catalogo-referencia" class="catalog-loading" role="status" hidden>Vitrine recuperada de uma cópia anterior. Consulte disponibilidade e preço no <a href="https://t.me/dplaysuporteoficial" target="_blank" rel="noopener noreferrer">atendimento pelo Telegram</a>. Compras automáticas temporariamente indisponíveis. Já pagou? Não gere outro Pix para o mesmo pedido.</p>
-<section id="combos" aria-labelledby="combo-title" class="combos-section">
-<div class="section-head"><div><span class="section-kicker">♡ COMBOS PARA SUA PRÓXIMA MARATONA</span><h2 id="combo-title">Mais histórias,<br><em>mais carinho. ♡</em></h2></div><a class="hero-secondary" href="./carteira.html">Minha carteira ↗</a></div>
-<p class="combo-lead">Mais capítulos para amar, pagando menos. Escolha seu combo e use os créditos no seu ritmo. ♡</p>
-<div class="combo-grid"><article class="combo-card"><span class="eyebrow">♡ COMBO DPLAY</span><h3>5 séries</h3><strong>R$ 10<span>,00</span></strong><p>5 créditos para escolher suas séries.</p><a class="buy" href="./carteira.html">Comprar 5 séries ↗</a></article><article class="combo-card featured"><span class="eyebrow">✦ MAIS HISTÓRIAS</span><h3>7 séries</h3><strong>R$ 15<span>,00</span></strong><p>7 créditos para a sua próxima maratona.</p><a class="buy" href="./carteira.html">Comprar 7 séries ↗</a></article></div>
-<p class="fineprint">Cada série custa 1 crédito. Combos e saldo ficam na sua carteira. Grupo VIP vendido separadamente.</p></section>
-
+<div class="shop-wrap" id="shop-deals"><section class="shop-deals" id="combos" aria-labelledby="shop-combo-title"><div class="shop-shelf-head"><h2 id="shop-combo-title">Combos e VIP</h2><a href="./carteira.html">Minha carteira →</a></div><div class="shop-deal-rail"><a class="shop-deal" href="./carteira.html"><strong>5 séries</strong><span>R$ 10,00</span><svg class="shop-glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a><a class="shop-deal" href="./carteira.html"><strong>7 séries</strong><span>R$ 15,00</span><svg class="shop-glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a><a class="shop-deal" href="#grupo-vip"><strong>Grupo VIP</strong><span>R$ 19,90/mês</span><svg class="shop-glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a></div></section></div>
+<div id="shop-rows" class="shop-wrap shop-rows" hidden></div>
+<div class="shop-wrap">
 <section id="destaques" aria-labelledby="catalogo-titulo" tabindex="-1">
-  <div class="section-head"><div><span class="section-kicker">UM UNIVERSO DE HISTÓRIAS PRA VOCÊ</span><h2 id="catalogo-titulo">Qual história vai ser<br>seu próximo <em>xodó? ♡</em></h2></div><small id="total-series" aria-live="polite">Buscando suas próximas histórias…</small></div>
-  <div class="chips"><button class="chip active" id="neon-all" type="button" aria-pressed="true">▶ Todas as séries</button><a class="chip" href="#busca-topo" onclick="document.getElementById('pesquisar-series').focus()">☆ Encontrar um título</a><button class="chip" id="neon-discover" type="button" disabled>♡ Me ajuda a escolher</button><button class="chip" id="neon-saved" type="button" aria-pressed="false">♥ Minha lista <span id="neon-count">0</span></button></div>
+  <div class="section-head"><div><h2 id="catalogo-titulo">Catálogo completo</h2></div><small id="total-series" aria-live="polite">Buscando suas próximas histórias…</small></div>
+  <div class="chips"><button class="chip active" id="neon-all" type="button" aria-pressed="true">▶ Todas as séries</button><a class="chip" href="#busca-topo" onclick="if(document.getElementById('shop-search').hidden)document.getElementById('shop-search-toggle').click()">☆ Encontrar um título</a><button class="chip" id="neon-discover" type="button" disabled>♡ Me ajuda a escolher</button><button class="chip" id="neon-saved" type="button" aria-pressed="false">♥ Minha lista <span id="neon-count">0</span></button></div>
   <section class="neon-shelf" id="neon-shelf" hidden aria-labelledby="neon-heading"><div class="neon-heading"><h3 id="neon-heading">♡ Queridinhas da DPlay</h3><a href="#catalogo-completo">Ver todas →</a></div><p id="neon-ranking-status" class="search-feedback" role="status">Carregando os títulos mais vendidos…</p><div id="neon-rail" class="neon-rail"></div></section><div id="catalogo-completo" class="neon-heading" tabindex="-1"><h3>✦ Seu cantinho de histórias</h3></div>
   <p id="resultado-pesquisa" class="search-feedback" role="status" aria-live="polite"></p>
   <p id="nenhuma-serie" class="search-empty" hidden><strong>Ainda não encontramos esse título.</strong>Tente parte do nome ou outra palavra.<br><button id="limpar-busca-vazia" class="secondary-button" type="button">Ver todas as séries</button></p>
@@ -74,12 +59,12 @@
   <div class="how-step"><span class="step-number">2</span><div><h3>Confirme com Pix</h3><p>Confira o pedido e use o QR Code ou o código Copia e Cola.</p></div></div>
   <div class="how-step"><span class="step-number">3</span><div><h3>Aproveite seu próximo play</h3><p>Após a confirmação, abra a opção de acesso disponível na sua compra.</p></div></div>
 </section>
-</main><nav class="mobile-nav" aria-label="Navegação rápida">
-<a href="#inicio" class="nav-active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="m3 10 9-7 9 7v10H3Z"></path><path d="M9 20v-7h6v7"></path></svg>Início</a>
-<a href="#destaques"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"></rect><rect x="14" y="3" width="7" height="7" rx="1.5"></rect><rect x="3" y="14" width="7" height="7" rx="1.5"></rect><rect x="14" y="14" width="7" height="7" rx="1.5"></rect></svg>Catálogo</a>
-<a href="./streaming.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"></rect><path d="m10 9 5 3-5 3Z"></path></svg>Já comprei</a>
-<a href="https://t.me/dplaysuporteoficial" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 13v-2a8 8 0 0 1 16 0v2"></path><rect x="2" y="11" width="4" height="7" rx="2"></rect><rect x="18" y="11" width="4" height="7" rx="2"></rect><path d="M18 18c0 3-3 3-6 3"></path></svg>Suporte</a>
-</nav>
+</div></main>
+<nav class="shop-dock" aria-label="Navegação da loja"><a class="current" href="./"><svg class="shop-glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10l9-7 9 7v10H3z M9 20v-7h6v7"/></svg>Início</a>
+<button id="shop-categories" type="button"><svg class="shop-glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z"/></svg>Categorias</button>
+<button id="shop-cart" type="button"><svg class="shop-glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 3h3l3 12h11l3-9H6 M10 20a1 1 0 1 1-2 0 1 1 0 1 1 2 0 M19 20a1 1 0 1 1-2 0 1 1 0 1 1 2 0"/></svg>Carrinho<small id="shop-cart-count" hidden>0</small></button>
+<a href="./streaming.html"><svg class="shop-glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14v16H5z M9 3h6v4H9z M9 12h6 M9 16h5"/></svg>Meus acessos</a><a href="https://t.me/dplaysuporteoficial" target="_blank" rel="noopener noreferrer"><svg class="shop-glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 14v-3a8 8 0 0 1 16 0v5 M3 12h4v7H3z M17 12h4v7h-4z M19 19c0 2-2 3-6 3"/></svg>Suporte</a></nav>
+<dialog id="shop-dialog" class="shop-dialog" aria-labelledby="shop-dialog-title"><div class="shop-dialog-head"><h2 id="shop-dialog-title"></h2><button id="shop-dialog-close" class="shop-dialog-close" type="button" aria-label="Fechar">×</button></div><div id="shop-dialog-body"></div></dialog><span id="shop-feedback" class="shop-sr" role="status"></span>
 <footer class="footer"><div><strong>DPlay Series</strong><br>Histórias para acompanhar o seu momento.</div><div>Precisou de uma mão? <a href="https://t.me/dplaysuporteoficial" target="_blank" rel="noopener noreferrer">Fale com a gente ↗</a><br>© DPlay Series · Entretenimento digital</div></footer>
 <div id="modal" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="modal-title"><div class="dialog checkout-dialog">
 <button id="fechar" class="xclose" type="button" aria-label="Fechar">×</button>
@@ -360,6 +345,216 @@ const pesquisaSeries=document.getElementById('pesquisar-series');
 const limparPesquisa=document.getElementById('limpar-pesquisa');
 const resultadoPesquisa=document.getElementById('resultado-pesquisa');
 const nenhumaSerie=document.getElementById('nenhuma-serie');
+function createShopBrowser(options) {
+  const byId = id => document.getElementById(id);
+  const shelfArea = byId('shop-rows');
+  const dialog = byId('shop-dialog');
+  const storageKey = options.brand + '-cart-v1';
+  let catalog = new Map(), groups = [], cart = [], lastItems, mode = '';
+  try {
+    const saved = JSON.parse(localStorage.getItem(storageKey) || '[]');
+    if (Array.isArray(saved)) cart = [...new Set(saved.filter(id => typeof id === 'string'))];
+  } catch {}
+  function element(tag, className, label) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (label !== undefined) node.textContent = label;
+    return node;
+  }
+  function button(label, className, handler) {
+    const node = element('button', className, label);
+    node.type = 'button';
+    node.addEventListener('click', handler);
+    return node;
+  }
+  const fold = value => String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+  const themes = [
+    ['Dublados', /\bdublad/], ['Vingança', /\b(vingan|vingador|vingativ|revanche)/],
+    ['Fantasia', /\b(dragao|dragoes|lobisom|feiticeir|vampir|magi[ac]|sobrenatural|imortal)/],
+    ['Romance', /\b(amor|amores|apaixon|beijo|romance|noiv|casad|casament|espos|marido)/],
+    ['Família', /\b(filh|mae\b|mamae|pai\b|papai|familia|gemeos|irmao|irma\b|bebe)/],
+    ['Poder e fortuna', /\b(ceo|bilion|milion|herdeir|magnata|fortuna)/],
+    ['Suspense', /\b(misterio|assassin|suspense|detetive|crime)/]
+  ];
+  function collection(item) {
+    const field = [item.category, item.categoria, item.genre, item.genero, item.genres, item.categorias]
+      .flat().find(value => typeof value === 'string' && value.trim() && value.length < 60);
+    if (field) return field.trim();
+    const title = fold(options.title(item));
+    return themes.find(([, pattern]) => pattern.test(title))?.[0] || 'Mais histórias';
+  }
+  function persist() {
+    try { localStorage.setItem(storageKey, JSON.stringify(cart)); } catch {}
+    syncCart();
+  }
+  function syncCart() {
+    const badge = byId('shop-cart-count');
+    badge.textContent = String(cart.length); badge.hidden = !cart.length;
+    byId('shop-cart').setAttribute('aria-label','Carrinho, ' + cart.length + ' títulos');
+    for (const btn of shelfArea.querySelectorAll('[data-add]')) {
+      const added = cart.includes(btn.dataset.add);
+      btn.textContent = added ? '✓ Adicionado' : '+ Carrinho';
+      btn.setAttribute('aria-pressed', String(added));
+    }
+  }
+  function openPanel(title, type) {
+    mode = type;
+    byId('shop-dialog-title').textContent = title;
+    const body = byId('shop-dialog-body'); body.replaceChildren();
+    if (!dialog.open) dialog.showModal();
+    return body;
+  }
+  function showCart() {
+    const panel = openPanel('Meu carrinho','cart');
+    if (!cart.length) { panel.append(element('p','shop-empty','Seu carrinho está vazio. Toque em “+ Carrinho” para guardar uma série aqui.')); return; }
+    panel.append(element('p','shop-hint','Escolha a série que quer finalizar agora.'));
+    for (const id of cart) {
+      const item = catalog.get(id);
+      const row = element('article','shop-cart-row');
+      row.append(element('strong','',item ? options.title(item) : 'Série indisponível no catálogo'));
+      const actions = element('div','shop-cart-actions');
+      if (item && options.canBuy()) {
+        const order = options.checkout(item, () => dialog.close());
+        actions.append(element('span','shop-price',options.price(item)),order);
+      }
+      actions.append(button('Remover','shop-text-button',() => {cart = cart.filter(key => key !== id); persist(); showCart();}));
+      row.append(actions); panel.append(row);
+    }
+  }
+  function add(item) {
+    const id = options.id(item);
+    if (cart.includes(id)) {showCart(); return;}
+    cart.push(id); persist();
+    byId('shop-feedback').textContent = options.title(item) + ' no carrinho.';
+  }
+  function card(item, seenArtwork) {
+    const node = element('article','shop-tile');
+    const artwork = button('', 'shop-poster', () => options.details(item, detailPanel));
+    artwork.setAttribute('aria-label','Ver mais sobre ' + options.title(item));
+    options.art(item, artwork, seenArtwork);
+    artwork.append(element('strong','shop-poster-title',options.title(item)));
+    const foot = element('div','shop-tile-foot');
+    foot.append(element('span','shop-price',options.price(item)));
+    const actions = element('div','shop-tile-actions');
+    actions.append(button('Ver mais','shop-primary',() => options.details(item, detailPanel)));
+    if (options.canBuy()) {
+      const id = options.id(item), added = cart.includes(id);
+      const addButton = button(added ? '✓ Adicionado' : '+ Carrinho','shop-secondary',() => add(item));
+      addButton.dataset.add = id;
+      addButton.setAttribute('aria-label','Carrinho · ' + options.title(item));
+      addButton.setAttribute('aria-pressed',String(added));
+      actions.append(addButton);
+    }
+    foot.append(actions); node.append(artwork,foot); return node;
+  }
+  function detailPanel(item) {
+    const panel = openPanel(options.title(item),'detail');
+    const wrap = element('div','shop-detail');
+    const art = element('div','shop-detail-art'); options.art(item,art);
+    const text = element('div','shop-detail-copy');
+    text.append(element('span','shop-price',options.price(item)));
+    const note = item.sinopse || item.descricao || 'Série completa com acesso digital.';
+    text.append(element('p','',note),options.checkout(item,() => dialog.close()));
+    if (options.favorite) text.append(options.favorite(item));
+    wrap.append(art,text); panel.append(wrap);
+  }
+  function showCategories() {
+    const panel = openPanel('Categorias','categories');
+    const list = element('div','shop-category-list');
+    for (const group of groups) {
+      const link = element('a','',group.name);
+      link.href = (options.categoryBase || '') + '#' + group.anchor;
+      link.append(element('span','',String(group.items.length)));
+      link.addEventListener('click', () => {dialog.close();options.reset();});
+      list.append(link);
+    }
+    const full = element('a','','Catálogo completo'); full.href = options.catalogAnchor;
+    full.addEventListener('click',() => dialog.close()); list.append(full); panel.append(list);
+  }
+  function rail(group) {
+    const section = element('section','shop-shelf'); section.id = group.anchor;
+    const head = element('div','shop-shelf-head');
+    const title = element('h2','',group.name);
+    title.id = group.anchor + '-title'; section.setAttribute('aria-labelledby',title.id);
+    const count = group.items.length;
+    head.append(title, element('span','shop-count',count + (count === 1 ? ' série' : ' séries')));
+    const strip = element('div','shop-rail'); strip.tabIndex = 0; strip.setAttribute('aria-label',group.name);
+    const seenArtwork = new Set();
+    let shown = 0;
+    const more = button('Carregar mais','shop-more',() => {
+      const first = shown; appendBatch(); strip.children[first]?.querySelector('button')?.focus();
+    });
+    function appendBatch() {
+      more.remove();
+      const batch = group.items.slice(shown,shown+12);
+      const fragment = document.createDocumentFragment();
+      for (const item of batch) fragment.append(card(item,seenArtwork));
+      strip.append(fragment); shown += batch.length;
+      if (shown < count) strip.append(more);
+    }
+    appendBatch();
+    const controls = element('div','shop-arrows');
+    for (const [label, sign] of [['Anterior',-1],['Próximo',1]]) {
+      const arrow = button(sign < 0 ? '‹' : '›','',() => strip.scrollBy({left:sign*strip.clientWidth*.85,behavior:'smooth'}));
+      arrow.setAttribute('aria-label',label+' em '+group.name); controls.append(arrow);
+    }
+    if (count > 2) head.append(controls);
+    section.append(head,strip); return section;
+  }
+  function update(items, visible = true) {
+    shelfArea.hidden = !visible || !items.length;
+    byId('shop-deals').hidden = !visible || !options.canBuy();
+    if (lastItems === items) return;
+    lastItems = items; catalog = new Map(items.map(item => [options.id(item),item]));
+    const grouped = new Map();
+    for (const item of items) {
+      const key = collection(item);
+      if (!grouped.has(key)) grouped.set(key,[]);
+      grouped.get(key).push(item);
+    }
+    const collections = [...grouped].sort(([a],[b]) => Number(a==='Mais histórias')-Number(b==='Mais histórias') || a.localeCompare(b,'pt-BR'));
+    groups = collections.map(([name,items],i) => ({name,items,anchor:'categoria-'+(i+1)}));
+    const fragment = document.createDocumentFragment();
+    for (const group of groups) fragment.append(rail(group));
+    shelfArea.replaceChildren(fragment); syncCart();
+    if (dialog.open && mode === 'cart') showCart();
+  }
+  byId('shop-cart').addEventListener('click',showCart);
+  byId('shop-categories').addEventListener('click',showCategories);
+  byId('shop-dialog-close').addEventListener('click',() => dialog.close());
+  dialog.addEventListener('click',e => {if (e.target === dialog) dialog.close();});
+  byId('shop-search-toggle').addEventListener('click',() => {
+    const search = byId('shop-search');
+    search.hidden = !search.hidden;
+    byId('shop-search-toggle').setAttribute('aria-expanded',String(!search.hidden));
+    if (!search.hidden) byId(options.searchId).focus();
+  });
+  document.addEventListener('click',e => {
+    const menu = byId('shop-menu');
+    if (menu.open && (!menu.contains(e.target) || e.target.closest('a'))) menu.open = false;
+  });
+  syncCart();
+  return {update};
+}
+
+const shopBrowser = createShopBrowser({
+  brand:'dplay', id:item=>String(item.id), title:item=>item.titulo, price:()=>catalogoReferencia?'Consultar':'R$ 4,00',
+  searchId:'pesquisar-series', catalogAnchor:'#destaques', canBuy:()=>!catalogoReferencia,
+  reset:()=>{pesquisaSeries.value=''; selectFavorites(false);},
+  art(item, parent) {
+    if (catalogoReferencia) return;
+    const image = document.createElement('img');
+    image.alt=''; image.loading='lazy'; image.decoding='async';
+    image.addEventListener('error',()=>{image.hidden=true;},{once:true});
+    image.src=API+'/catalogo/capa/'+encodeURIComponent(item.id); parent.append(image);
+  },
+  details:(item,show)=>show(item), favorite,
+  checkout(item,close) {
+    const button=document.createElement('button'); button.type='button'; button.className='shop-primary';
+    button.textContent=catalogoReferencia?'Consultar':'Finalizar série';
+    button.addEventListener('click',()=>{close(); abrirCheckout(item);}); return button;
+  }
+});
 let catalogoEstado='loading';
 let searchableSeries=[];
 let onlySaved=false;
@@ -393,6 +588,7 @@ function previewSeries(){showTitleSuggestions({input:pesquisaSeries,panel:search
 function normalizarBusca(valor){return String(valor||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('pt-BR').trim();}
 function filtrarSeries(){
  const busca=normalizarBusca(pesquisaSeries.value);
+ shopBrowser.update(searchableSeries, !busca && !onlySaved && !catalogoReferencia);
  document.getElementById('neon-shelf').hidden=!!busca||onlySaved||catalogoEstado!=='ready'||catalogoReferencia||!searchableSeries.length;
  limparPesquisa.hidden=!pesquisaSeries.value;
  previewSeries();
