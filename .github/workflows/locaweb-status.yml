@@ -1,4 +1,4 @@
-name: Verificar combos no topo em producao
+name: Verificar vitrines da Locaweb
 on:
   push:
     branches: [ops/locaweb-status]
@@ -8,39 +8,69 @@ permissions:
 jobs:
   verify:
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 11
     steps:
-      - name: Verify public layout and stylesheet without private data
-        shell: bash
+      - name: Aguardar as versões das duas lojas
         run: |
           python3 - <<'PY'
-          import json, time, urllib.request
-          base = "https://177-153-53-229.sslip.io"
-          def get(path):
-              req = urllib.request.Request(base+path, headers={"Cache-Control":"no-cache","User-Agent":"DPlay-layout-check/1.0"})
-              with urllib.request.urlopen(req,timeout=20) as resp:
-                  if resp.status!=200: raise RuntimeError("HTTP status")
-                  return resp.read(1000000).decode("utf-8")
-          for number in range(36):
+          import time, urllib.request
+          base = 'https://177-153-53-229.sslip.io'
+          for attempt in range(24):
               try:
-                  dplay=get("/dplay/")
-                  nox=get("/")
-                  css=get("/dplay/dplay.css?v=20261122-combos-topo-fofo")
-                  ncss=get("/combo-cards.css?v=20261122-topo")
-                  state={
-                   "dplay_order":0<=dplay.find('<section id="combos"')<dplay.find('<section id="destaques"'),
-                   "nox_order":0<=nox.find('<section class="nox-combos wrap" id="combos"')<nox.find('<section class="catalog wrap" id="catalogo"'),
-                   "dplay_style":'DPlay: combos em primeiro plano' in css and '20261122-combos-topo-fofo' in dplay,
-                   "nox_style":'NoxPlay: combos visíveis logo após o início' in ncss and '20261122-topo' in nox,
-                   "dplay_tom":'seu próximo <em>xodó?' in dplay,
-                  }
-                  print(json.dumps({"attempt":number+1,**state},ensure_ascii=False),flush=True)
-                  if all(state.values()):
-                      print("LAYOUT_DEPLOYED_OK",flush=True)
-                      break
-              except Exception as e:
-                  print(json.dumps({"attempt":number+1,"error":type(e).__name__}),flush=True)
-              time.sleep(10)
-          else:
-              raise SystemExit("LAYOUT_NOT_DEPLOYED")
+                  for route in ['/dplay/', '/']:
+                      req = urllib.request.Request(base + route, headers={'Cache-Control': 'no-cache'})
+                      with urllib.request.urlopen(req, timeout=12) as response:
+                          html = response.read(500000).decode()
+                      assert 'id="shop-rows"' in html and '20261202-vitrine' in html, route
+                  print('Versões da DPlay e NoxPlay confirmadas', flush=True)
+                  break
+              except Exception as exc:
+                  print('Tentativa', attempt + 1, type(exc).__name__, str(exc)[:120], flush=True)
+                  if attempt == 23: raise
+                  time.sleep(10)
+          PY
+      - name: Conferir navegação e carrinho em telas de celular e desktop
+        run: |
+          python3 -m pip -q install selenium
+          python3 - <<'PY'
+          from selenium import webdriver
+          from selenium.webdriver.common.by import By
+          from selenium.webdriver.support.ui import WebDriverWait
+          from selenium.webdriver.chrome.options import Options
+          from selenium.webdriver.chrome.service import Service
+          import shutil
+          base = 'https://177-153-53-229.sslip.io'
+          for width in [390, 1280]:
+              opts = Options()
+              opts.add_argument('--headless=new')
+              opts.add_argument('--no-sandbox')
+              opts.add_argument('--disable-dev-shm-usage')
+              opts.add_experimental_option('mobileEmulation', {'deviceMetrics': {'width':width,'height':850,'pixelRatio':1,'mobile':width<700}})
+              with webdriver.Chrome(service=Service(shutil.which('chromedriver')),options=opts) as browser:
+                  wait = WebDriverWait(browser, 45)
+                  for route,brand in [('/dplay/','DPlay'),('/','NoxPlay')]:
+                      browser.get(base+route)
+                      def one(css): return browser.find_element(By.CSS_SELECTOR,css)
+                      wait.until(lambda _: browser.find_elements(By.CSS_SELECTOR,'#shop-rows .shop-tile'))
+                      title = one('.shop-poster-title').text
+                      assert title and browser.execute_script('return document.documentElement.scrollWidth <= innerWidth+1'), brand
+                      one('.shop-tile [data-add]').click()
+                      one('#shop-cart').click()
+                      assert title.casefold() in one('#shop-dialog-body').text.casefold(), brand
+                      one('#shop-dialog-close').click()
+                      browser.refresh()
+                      wait.until(lambda _: browser.find_elements(By.CSS_SELECTOR,'#shop-rows .shop-tile'))
+                      one('#shop-cart').click()
+                      assert title.casefold() in one('#shop-dialog-body').text.casefold(), brand
+                      one('#shop-dialog-body .shop-text-button').click()
+                      assert one('#shop-cart-count').get_attribute('hidden'), brand
+                      one('#shop-dialog-close').click()
+                      one('#shop-categories').click()
+                      assert browser.find_elements(By.CSS_SELECTOR,'#shop-dialog-body a[href*="categoria-"]'), brand
+                      one('#shop-dialog-close').click()
+                      one('#shop-search-toggle').click()
+                      q = one('#shop-search input')
+                      q.send_keys(title[:12])
+                      wait.until(lambda _: not one('#shop-rows').is_displayed())
+                      print(brand,width,'catálogo, carrinho, categorias e busca OK',flush=True)
           PY
