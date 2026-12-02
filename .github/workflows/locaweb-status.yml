@@ -21,7 +21,7 @@ jobs:
                       req = urllib.request.Request(base + route, headers={'Cache-Control': 'no-cache'})
                       with urllib.request.urlopen(req, timeout=12) as response:
                           html = response.read(500000).decode()
-                      assert 'id="shop-rows"' in html and '20261202-vitrine' in html, route
+                      assert 'id="shop-rows"' in html and '20261202-vitrine2' in html, route
                   print('Versões da DPlay e NoxPlay confirmadas', flush=True)
                   break
               except Exception as exc:
@@ -54,6 +54,11 @@ jobs:
                       wait.until(lambda _: browser.find_elements(By.CSS_SELECTOR,'#shop-rows .shop-tile'))
                       title = one('.shop-poster-title').text
                       assert title and browser.execute_script('return document.documentElement.scrollWidth <= innerWidth+1'), brand
+                      if width == 390:
+                          tile_width = one('.shop-tile').size['width']
+                          assert .32 < tile_width / width < .45, (brand, tile_width)
+                      assert one('.shop-price').text.strip(), brand
+                      assert browser.execute_script("return getComputedStyle(document.querySelector('.shop-header')).position") == 'sticky', brand
                       one('.shop-tile [data-add]').click()
                       one('#shop-cart').click()
                       assert title.casefold() in one('#shop-dialog-body').text.casefold(), brand
@@ -72,5 +77,14 @@ jobs:
                       q = one('#shop-search input')
                       q.send_keys(title[:12])
                       wait.until(lambda _: not one('#shop-rows').is_displayed())
+                      grid = '#catalogo-grade' if brand == 'DPlay' else '#catalog-items'
+                      add = wait.until(lambda _: next((el for el in browser.find_elements(By.CSS_SELECTOR,grid+' [data-add]') if el.is_displayed()), False))
+                      browser.execute_script("arguments[0].scrollIntoView({block:'center'})",add)
+                      # Dismiss the search suggestions before using the result.
+                      one('#shop-search-toggle').click()
+                      add.click()
+                      assert one('#shop-cart-count').text == '1', brand
+                      one('#shop-cart').click()
+                      assert one('#shop-dialog-body .shop-cart-row strong').text, brand
                       print(brand,width,'catálogo, carrinho, categorias e busca OK',flush=True)
           PY
