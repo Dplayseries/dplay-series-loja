@@ -9,7 +9,7 @@
 
 
 
-<link rel="stylesheet" href="./dplay.css?v=20261202-vitrine">
+<link rel="stylesheet" href="./dplay.css?v=20261202-vitrine2">
 </head>
 <body class="dplay-neon shop-home">
 <a class="skip-link" href="#destaques">Pular para o catálogo</a>
@@ -391,7 +391,7 @@ function createShopBrowser(options) {
     const badge = byId('shop-cart-count');
     badge.textContent = String(cart.length); badge.hidden = !cart.length;
     byId('shop-cart').setAttribute('aria-label','Carrinho, ' + cart.length + ' títulos');
-    for (const btn of shelfArea.querySelectorAll('[data-add]')) {
+    for (const btn of document.querySelectorAll('[data-add]')) {
       const added = cart.includes(btn.dataset.add);
       btn.textContent = added ? '✓ Adicionado' : '+ Carrinho';
       btn.setAttribute('aria-pressed', String(added));
@@ -427,6 +427,14 @@ function createShopBrowser(options) {
     cart.push(id); persist();
     byId('shop-feedback').textContent = options.title(item) + ' no carrinho.';
   }
+  function cartButton(item) {
+    const id = options.id(item), added = cart.includes(id);
+    const addButton = button(added ? '✓ Adicionado' : '+ Carrinho','shop-secondary',() => add(item));
+    addButton.dataset.add = id;
+    addButton.setAttribute('aria-label','Carrinho · ' + options.title(item));
+    addButton.setAttribute('aria-pressed',String(added));
+    return addButton;
+  }
   function card(item, seenArtwork) {
     const node = element('article','shop-tile');
     const artwork = button('', 'shop-poster', () => options.details(item, detailPanel));
@@ -438,12 +446,7 @@ function createShopBrowser(options) {
     const actions = element('div','shop-tile-actions');
     actions.append(button('Ver mais','shop-primary',() => options.details(item, detailPanel)));
     if (options.canBuy()) {
-      const id = options.id(item), added = cart.includes(id);
-      const addButton = button(added ? '✓ Adicionado' : '+ Carrinho','shop-secondary',() => add(item));
-      addButton.dataset.add = id;
-      addButton.setAttribute('aria-label','Carrinho · ' + options.title(item));
-      addButton.setAttribute('aria-pressed',String(added));
-      actions.append(addButton);
+      actions.append(cartButton(item));
     }
     foot.append(actions); node.append(artwork,foot); return node;
   }
@@ -534,7 +537,7 @@ function createShopBrowser(options) {
     if (menu.open && (!menu.contains(e.target) || e.target.closest('a'))) menu.open = false;
   });
   syncCart();
-  return {update};
+  return {update,cartButton};
 }
 
 const shopBrowser = createShopBrowser({
@@ -631,7 +634,7 @@ function criarCardSerie(serie){
  button.textContent=catalogoReferencia?'Consultar no Telegram':'Quero essa série';button.setAttribute('aria-label','Ver pedido de '+serie.titulo+' por R$ 4,00');
  button.addEventListener('click',()=>abrirCheckout({id:String(serie.id),titulo:serie.titulo}));
  const note=document.createElement('div');note.className='assurance';note.textContent=catalogoReferencia?'Confirme o título com o atendimento':'Liberada após a confirmação do Pix';
- info.append(title,genre,priceRow,button,note);card.append(poster,info);
+ info.append(title,genre,priceRow,button);if(!catalogoReferencia)info.append(shopBrowser.cartButton(serie));info.append(note);card.append(poster,info);
  return card;
 }
 
