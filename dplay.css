@@ -562,3 +562,36 @@ body.shop-home.nox-neon {
 .shop-home .shop-poster .cover-fallback strong { display:none; }
 .shop-home .shop-menu summary:focus-visible { outline:2px solid var(--shop-accent); }
 
+
+/* Featured combo posters */
+.shop-home .combo-showcase, .shop-home.dplay-neon #combos.combo-showcase {
+  margin: 14px 0 24px; padding: 0; background: none; border: 0; border-radius: 0; box-shadow: none;
+}
+.combo-showcase-head { display:flex; align-items:center; gap:8px; margin:0 0 12px; }
+.combo-showcase-head > svg { width:20px; height:20px; color:var(--shop-accent); flex:none; }
+.shop-home .combo-showcase-head h2 { margin:0; font:750 clamp(16px,3.8vw,22px)/1.15 Inter,"Segoe UI",sans-serif; color:#fff; }
+.combo-showcase-head a { margin-left:auto; white-space:nowrap; color:var(--shop-muted); font-size:12px; }
+.combo-posters { display:grid; grid-auto-flow:column; grid-auto-columns:min(165px,calc((100% - 10px)/2)); justify-content:start; gap:9px; overflow-x:auto; padding:3px 1px 4px; scroll-snap-type:x proximity; }
+.shop-home .combo-ticket {
+  --rank-color:#ffd75e; --ticket-glint:#d9b7ff; position:relative; display:block; min-width:0;
+  padding:0 0 4px; scroll-snap-align:start; color:#fff; text-decoration:none; text-align:right;
+}
+.shop-home .ticket-2 { --rank-color:#e0e3ee; --ticket-glint:#a6c4ff; }
+.nox-neon .combo-ticket { --ticket-glint:#ffd099; }
+.nox-neon .ticket-2 { --ticket-glint:#ffc3a6; }
+.ticket-cover { position:relative; isolation:isolate; overflow:hidden; display:block; aspect-ratio:2/3; border:1px solid var(--shop-line); border-radius:11px; background:var(--shop-card); box-shadow:0 4px 10px #0003; }
+.ticket-cover img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:center 30%; }
+.dplay-neon .ticket-cover img { object-position:4% center; }
+.ticket-cover::after { content:""; position:absolute; inset:0; z-index:0; background:linear-gradient(180deg,#10091255,transparent 30%,#10091208 41%,#100912e6 82%,#100912); }
+.ticket-brand { position:absolute; z-index:1; top:6px; left:6px; padding:3px 5px; border-radius:5px; background:#160d21bb; color:white; font:750 clamp(9px,2vw,12px)/1.05 Inter,"Segoe UI",sans-serif; }
+.ticket-caption { position:absolute; z-index:1; left:6px; right:6px; bottom:18%; text-align:center; display:grid; gap:2px; color:white; text-shadow:0 2px 5px #120b18; }
+.ticket-caption small { color:var(--ticket-glint); font-weight:850; font-size:clamp(9px,2.2vw,13px); line-height:1; letter-spacing:.17em; }
+.ticket-caption strong { color:white; font-weight:900; font-size:clamp(20px,5vw,36px); line-height:1; letter-spacing:-.045em; }
+.ticket-caption strong span { font-size:.83em; }
+.ticket-plus { position:absolute; right:6px; bottom:6px; z-index:1; display:grid; place-items:center; height:25px; width:25px; border-radius:7px; color:var(--shop-ink); background:var(--shop-button); font:700 20px/1 sans-serif; }
+.ticket-rank { position:absolute; bottom:6px; left:1px; z-index:2; color:#1b1521; -webkit-text-stroke:1.7px var(--rank-color); paint-order:stroke fill; font:900 clamp(46px,12vw,70px)/.85 "Arial Black","Segoe UI",sans-serif; text-shadow:0 2px 4px #0009; }
+.ticket-price { display:block; margin:6px 2px 0 32px; color:#82e6ad; white-space:nowrap; font-weight:750; font-size:clamp(11px,2.8vw,15px); line-height:1.25; }
+.combo-ticket:focus-visible { outline:2px solid var(--shop-accent); outline-offset:-2px; border-radius:11px; }
+.combo-ticket:is(:hover,:focus-visible) .ticket-cover { border-color:var(--shop-accent); }
+.combo-card[id]:target { outline:3px solid var(--combo-focus,#ffc285); outline-offset:-3px; scroll-margin-top:80px; }
+.combo-card[id]:target { --combo-focus:#c69aff; }

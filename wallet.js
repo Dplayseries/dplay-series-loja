@@ -114,8 +114,12 @@
  async function start(){
   try{
    const data=await api('/carteira/pacotes');
-   for(const pack of data.pacotes){const card=document.createElement('article');card.className='combo-card';const badge=document.createElement('span');badge.className='eyebrow';badge.textContent='COMBO DPLAY';const title=document.createElement('h3');title.textContent=pack.creditos+(pack.creditos===1?' série':' séries');const price=document.createElement('strong');price.textContent=money(pack.valor_centavos);const text=document.createElement('p');text.textContent=pack.creditos+' crédito(s) para escolher quando quiser.';const button=document.createElement('button');button.className='buy';button.type='button';button.textContent='Comprar '+pack.creditos+' séries';button.addEventListener('click',()=>topup(pack));card.append(badge,title,price,text,button);$('packs').append(card)}
+   for(const pack of data.pacotes){const card=document.createElement('article');card.className='combo-card';card.id='pacote-'+pack.codigo;const badge=document.createElement('span');badge.className='eyebrow';badge.textContent='COMBO DPLAY';const title=document.createElement('h3');title.textContent=pack.creditos+(pack.creditos===1?' série':' séries');const price=document.createElement('strong');price.textContent=money(pack.valor_centavos);const text=document.createElement('p');text.textContent=pack.creditos+' crédito(s) para escolher quando quiser.';const button=document.createElement('button');button.className='buy';button.type='button';button.textContent='Comprar '+pack.creditos+' séries';button.addEventListener('click',()=>topup(pack));card.append(badge,title,price,text,button);$('packs').append(card)}
    $('packs').setAttribute('aria-busy','false');
+   if (location.hash && location.hash.startsWith('#pacote-')) {
+    const selected = document.getElementById(location.hash.slice(1));
+    if (selected && selected.parentElement === $('packs')) selected.scrollIntoView({block:'center'});
+   }
   }catch(e){state(e.message)}
   if(code){await refresh();try{const pending=JSON.parse(store.get('dplay_wallet_pending_v1')||'null');if(pending?.wallet===code.slice(-12)){order=pending;$('payment').hidden=false;$('pix-status').textContent='Você tem um Pix iniciado. Verifique o pagamento ou continue abaixo.';$('retry-pix').hidden=false;watch()}}catch{}}
   if(sid){$('selected').hidden=false;try{const series=await api('/catalogo/series/'+encodeURIComponent(sid));$('selected-title').textContent=series.titulo}catch{$('selected-title').textContent='Não foi possível conferir esta série. Atualize a página para tentar novamente.';$('spend').hidden=true}}
