@@ -13,18 +13,19 @@ jobs:
       - name: Consultar vitrines e disponibilidade
         run: |
           python3 - <<'PY'
-          import concurrent.futures, json, urllib.request
+          import concurrent.futures, json, time, urllib.request
           def probe(p):
+              start=time.monotonic()
               try:
                   with urllib.request.urlopen('https://177-153-53-229.sslip.io'+p,timeout=45) as f: b=f.read()
-                  if p in ('/','/dplay/','/painel/'): v=[x for x in ('20261203-vip-genero','id="genero"') if x in b.decode()]
+                  if p in ('/','/dplay/','/painel/'): v=[x for x in ('id="banner-loja"','id="tab-generos"','id="loja-editor"') if x in b.decode()]
                   elif p in ('/vip/readiness','/dplay-api/catalogo/planos-vip'): v=json.loads(b)
                   elif p=='/commerce/status': v={'sales_enabled':json.loads(b).get('sales_enabled')}
                   else:
                       v=json.loads(b)
                       if isinstance(v,dict): v=v.get('series',[])
                       v={'titulos':len(v),'generos':sum(bool(x.get('genre') or x.get('genero')) for x in v)}
-                  print(p,v,flush=True)
+                  print(p,v,'segundos',round(time.monotonic()-start,2),flush=True)
               except Exception as e: print(p,type(e).__name__,str(e)[:120],flush=True)
           with concurrent.futures.ThreadPoolExecutor(4) as pool:
               list(pool.map(probe,['/','/dplay/','/catalog','/dplay-api/catalogo/series','/painel/','/vip/readiness','/commerce/status','/dplay-api/catalogo/planos-vip']))
@@ -44,7 +45,7 @@ jobs:
                       req = urllib.request.Request(base + route, headers={'Cache-Control': 'no-cache'})
                       with urllib.request.urlopen(req, timeout=12) as response:
                           html = response.read(500000).decode()
-                      assert 'id="shop-rows"' in html and '20261203-vip-genero' in html, route
+                      assert 'id="shop-rows"' in html and 'id="banner-loja"' in html, route
                   import json
                   def get(path):
                       with urllib.request.urlopen(base+path,timeout=15) as r:
@@ -53,12 +54,20 @@ jobs:
                   n=get('/catalog')
                   assert d and n and all(row.get('genero') for row in d) and all(row.get('genre') for row in n)
                   with urllib.request.urlopen(base+'/dplay-api/painel/',timeout=10) as r:
-                      assert 'id="genero"' in r.read().decode()
+                      panel=r.read().decode()
+                      assert all('id="'+key+'"' in panel for key in ('genero','tab-generos','tab-loja','legenda','capa-loja','salvar-loja'))
                   spec=get('/openapi.json')
                   assert '/vip/open' in spec['paths'] and '/vip/watch' in spec['paths']
                   assert get('/vip/readiness')['can_read_video'], 'Aguardando leitura do vídeo privado'
                   plano=get('/dplay-api/catalogo/planos-vip')
-                  assert [(p['meses'],p['centavos']) for p in plano['planos']]==[(1,1499),(3,3500)]
+                  dprices=get('/dplay-api/catalogo/loja/dplay')['precos']
+                  nprices=get('/dplay-api/catalogo/loja/noxplay')['precos']
+                  assert [(p['meses'],p['centavos']) for p in plano['planos']]==[(1,dprices['vip1m']),(3,dprices['vip3m'])]
+                  assert all('legenda' in row and row['preco_centavos']==dprices['serie'] for row in d)
+                  assert all('description' in row and row['price_cents']==nprices['serie'] for row in n)
+                  assert get('/commerce/status')['price_cents']==nprices['serie']
+                  assert [(p['creditos'],p['valor_centavos']) for p in get('/dplay-api/carteira/pacotes')['pacotes']]==[(5,dprices['combo5']),(7,dprices['combo7'])]
+                  print('Painel, legendas e preços de cada loja conferidos',flush=True)
                   assert 'checagens' in plano and (plano.get('vencimento') or plano['checagens']), 'Aguardando conferência do grupo'
                   print('VIP DPlay no Telegram',plano,flush=True)
                   print('Leitura privada de vídeo real confirmada',flush=True)
@@ -79,7 +88,8 @@ jobs:
           from selenium.webdriver.support.ui import WebDriverWait
           from selenium.webdriver.chrome.options import Options
           from selenium.webdriver.chrome.service import Service
-          import shutil
+          import shutil, json, urllib.request
+          def reais(cents): return f'R$ {cents//100},{cents%100:02d}'
           base = 'https://177-153-53-229.sslip.io'
           for width in [390, 1280]:
               opts = Options()
@@ -94,17 +104,20 @@ jobs:
                       def one(css): return browser.find_element(By.CSS_SELECTOR,css)
                       wait.until(lambda _: browser.find_elements(By.CSS_SELECTOR,'#shop-rows .shop-tile'))
                       cards=browser.find_elements(By.CSS_SELECTOR,'#grupo-vip .vip-plan')
-                      prices=['R$ 14,99','R$ 35,00'] if brand=='DPlay' else ['R$ 20,00']
-                      assert [c.find_element(By.TAG_NAME,'b').text for c in cards]==prices
+                      with urllib.request.urlopen(base+'/dplay-api/catalogo/loja/'+brand.lower(),timeout=15) as r:
+                          valores=json.load(r)['precos']
+                      prices=[reais(valores[k]) for k in (['vip1m','vip3m'] if brand=='DPlay' else ['vip7d'])]
+                      wait.until(lambda _: [c.find_element(By.TAG_NAME,'b').text.replace(chr(160),' ') for c in cards]==prices)
                       assert one('#grupo-vip').location['y']<one('#combos').location['y']
                       for i,price in enumerate(prices):
                           browser.find_elements(By.CSS_SELECTOR,'#grupo-vip .vip-plan')[i].click()
                           if brand=='DPlay':
-                              assert price in one('#gerar-pix').text
+                              assert price in one('#gerar-pix').text.replace(chr(160),' ')
                               wait.until(lambda _: 'Conferindo' not in one('#etapa-confirmar .fineprint').text)
                               one('#fechar').click()
                           else:
-                              assert browser.current_url.endswith('#vip-semanal') and price in one('#buy-week').text
+                              assert browser.current_url.endswith('#vip-semanal')
+                              wait.until(lambda _: price in one('#buy-week').text.replace(chr(160),' '))
                               browser.get(base+route)
                               wait.until(lambda _: browser.find_elements(By.CSS_SELECTOR,'#shop-rows .shop-tile'))
                       print(brand,width,'VIP antes dos combos, prazo e preço OK',flush=True)
@@ -113,7 +126,7 @@ jobs:
                       for index,(units,price) in enumerate([(5,10),(7,15)]):
                           ticket = browser.find_elements(By.CSS_SELECTOR,'.combo-posters .combo-ticket')[index]
                           assert ticket.find_element(By.CSS_SELECTOR,'.ticket-rank').text == str(index+1)
-                          assert ticket.find_element(By.CSS_SELECTOR,'.ticket-price').text == f'R$ {price},00'
+                          assert ticket.find_element(By.CSS_SELECTOR,'.ticket-price').text.replace(chr(160),' ') == reais(valores['combo'+str(units)])
                           cover = ticket.find_element(By.CSS_SELECTOR,'.ticket-cover')
                           assert 1.40 < cover.size['height']/cover.size['width'] < 1.60, brand
                           wait.until(lambda _: browser.execute_script('return arguments[0].complete && arguments[0].naturalWidth > 0',cover.find_element(By.TAG_NAME,'img')))
@@ -123,6 +136,7 @@ jobs:
                           pack = wait.until(lambda _: browser.find_element(By.CSS_SELECTOR,target))
                           assert f'{units} séries' in pack.text.lower()
                           assert pack.find_element(By.TAG_NAME,'button').is_displayed()
+                          wait.until(lambda _: reais(valores['combo'+str(units)]) in pack.text.replace(chr(160),' '))
                           browser.get(base+route)
                           wait.until(lambda _: browser.find_elements(By.CSS_SELECTOR,'#grupo-vip .vip-plan'))
                       print(brand,width,'capas, preços e seleção dos combos 5 e 7 OK',flush=True)
