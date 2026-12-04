@@ -18,7 +18,7 @@ jobs:
               try:
                   with urllib.request.urlopen('https://177-153-53-229.sslip.io'+p,timeout=45) as f: b=f.read()
                   if p in ('/','/dplay/','/painel/'): v=[x for x in ('20261203-vip-genero','id="genero"') if x in b.decode()]
-                  elif p=='/vip/readiness': v=json.loads(b)
+                  elif p in ('/vip/readiness','/dplay-api/catalogo/planos-vip'): v=json.loads(b)
                   elif p=='/commerce/status': v={'sales_enabled':json.loads(b).get('sales_enabled')}
                   else:
                       v=json.loads(b)
@@ -27,7 +27,7 @@ jobs:
                   print(p,v,flush=True)
               except Exception as e: print(p,type(e).__name__,str(e)[:120],flush=True)
           with concurrent.futures.ThreadPoolExecutor(4) as pool:
-              list(pool.map(probe,['/','/dplay/','/catalog','/dplay-api/catalogo/series','/painel/','/vip/readiness','/commerce/status']))
+              list(pool.map(probe,['/','/dplay/','/catalog','/dplay-api/catalogo/series','/painel/','/vip/readiness','/commerce/status','/dplay-api/catalogo/planos-vip']))
           PY
   verify:
     runs-on: ubuntu-latest
@@ -57,6 +57,9 @@ jobs:
                   spec=get('/openapi.json')
                   assert '/vip/open' in spec['paths'] and '/vip/watch' in spec['paths']
                   assert get('/vip/readiness')['can_read_video'], 'Aguardando leitura do vídeo privado'
+                  plano=get('/dplay-api/catalogo/planos-vip')
+                  assert [(p['meses'],p['centavos']) for p in plano['planos']]==[(1,1499),(3,3500)]
+                  print('VIP DPlay no Telegram',plano,flush=True)
                   print('Leitura privada de vídeo real confirmada',flush=True)
                   print('Gêneros públicos DPlay',len(d),'NoxPlay',len(n),'e campo de edição no painel OK',flush=True)
                   print('Versões da DPlay e NoxPlay confirmadas', flush=True)
