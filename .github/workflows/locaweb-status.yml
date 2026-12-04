@@ -6,6 +6,29 @@ on:
 permissions:
   contents: read
 jobs:
+  snapshot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Consultar vitrines e disponibilidade
+        run: |
+          python3 - <<'PY'
+          import concurrent.futures, json, urllib.request
+          def probe(p):
+              try:
+                  with urllib.request.urlopen('https://177-153-53-229.sslip.io'+p,timeout=45) as f: b=f.read()
+                  if p in ('/','/dplay/','/painel/'): v=[x for x in ('20261203-vip-genero','id="genero"') if x in b.decode()]
+                  elif p=='/vip/readiness': v=json.loads(b)
+                  elif p=='/commerce/status': v={'sales_enabled':json.loads(b).get('sales_enabled')}
+                  else:
+                      v=json.loads(b)
+                      if isinstance(v,dict): v=v.get('series',[])
+                      v={'titulos':len(v),'generos':sum(bool(x.get('genre') or x.get('genero')) for x in v)}
+                  print(p,v,flush=True)
+              except Exception as e: print(p,type(e).__name__,str(e)[:120],flush=True)
+          with concurrent.futures.ThreadPoolExecutor(4) as pool:
+              list(pool.map(probe,['/','/dplay/','/catalog','/dplay-api/catalogo/series','/painel/','/vip/readiness','/commerce/status']))
+          PY
   verify:
     runs-on: ubuntu-latest
     timeout-minutes: 11
