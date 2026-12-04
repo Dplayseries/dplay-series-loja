@@ -59,6 +59,7 @@ jobs:
                   assert get('/vip/readiness')['can_read_video'], 'Aguardando leitura do vídeo privado'
                   plano=get('/dplay-api/catalogo/planos-vip')
                   assert [(p['meses'],p['centavos']) for p in plano['planos']]==[(1,1499),(3,3500)]
+                  assert 'estado' in plano, 'Aguardando conferência do grupo e proteção do Pix'
                   print('VIP DPlay no Telegram',plano,flush=True)
                   print('Leitura privada de vídeo real confirmada',flush=True)
                   print('Gêneros públicos DPlay',len(d),'NoxPlay',len(n),'e campo de edição no painel OK',flush=True)
@@ -100,6 +101,7 @@ jobs:
                           browser.find_elements(By.CSS_SELECTOR,'#grupo-vip .vip-plan')[i].click()
                           if brand=='DPlay':
                               assert price in one('#gerar-pix').text
+                              wait.until(lambda _: 'Conferindo' not in one('#etapa-confirmar .fineprint').text)
                               one('#fechar').click()
                           else:
                               assert browser.current_url.endswith('#vip-semanal') and price in one('#buy-week').text
@@ -122,7 +124,7 @@ jobs:
                           assert f'{units} séries' in pack.text.lower()
                           assert pack.find_element(By.TAG_NAME,'button').is_displayed()
                           browser.get(base+route)
-                          wait.until(lambda _: browser.find_elements(By.CSS_SELECTOR,'#shop-rows .shop-tile'))
+                          wait.until(lambda _: browser.find_elements(By.CSS_SELECTOR,'#grupo-vip .vip-plan'))
                       print(brand,width,'capas, preços e seleção dos combos 5 e 7 OK',flush=True)
                       title = one('.shop-poster-title').text
                       assert title and browser.execute_script('return document.documentElement.scrollWidth <= innerWidth+1'), brand
