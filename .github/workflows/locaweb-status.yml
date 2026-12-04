@@ -21,7 +21,21 @@ jobs:
                       req = urllib.request.Request(base + route, headers={'Cache-Control': 'no-cache'})
                       with urllib.request.urlopen(req, timeout=12) as response:
                           html = response.read(500000).decode()
-                      assert 'id="shop-rows"' in html and '20261202-combos-poster' in html, route
+                      assert 'id="shop-rows"' in html and '20261203-vip-genero' in html, route
+                  import json
+                  def get(path):
+                      with urllib.request.urlopen(base+path,timeout=15) as r:
+                          return json.load(r)
+                  d=get('/dplay-api/catalogo/series')['series']
+                  n=get('/catalog')
+                  assert d and n and all(row.get('genero') for row in d) and all(row.get('genre') for row in n)
+                  with urllib.request.urlopen(base+'/dplay-api/painel/',timeout=10) as r:
+                      assert 'id="genero"' in r.read().decode()
+                  spec=get('/openapi.json')
+                  assert '/vip/open' in spec['paths'] and '/vip/watch' in spec['paths']
+                  assert get('/vip/readiness')['can_read_video'], 'Aguardando leitura do vídeo privado'
+                  print('Leitura privada de vídeo real confirmada',flush=True)
+                  print('Gêneros públicos DPlay',len(d),'NoxPlay',len(n),'e campo de edição no painel OK',flush=True)
                   print('Versões da DPlay e NoxPlay confirmadas', flush=True)
                   break
               except Exception as exc:
@@ -52,10 +66,24 @@ jobs:
                       browser.get(base+route)
                       def one(css): return browser.find_element(By.CSS_SELECTOR,css)
                       wait.until(lambda _: browser.find_elements(By.CSS_SELECTOR,'#shop-rows .shop-tile'))
+                      cards=browser.find_elements(By.CSS_SELECTOR,'#grupo-vip .vip-plan')
+                      prices=['R$ 14,99','R$ 35,00'] if brand=='DPlay' else ['R$ 20,00']
+                      assert [c.find_element(By.TAG_NAME,'b').text for c in cards]==prices
+                      assert one('#grupo-vip').location['y']<one('#combos').location['y']
+                      for i,price in enumerate(prices):
+                          browser.find_elements(By.CSS_SELECTOR,'#grupo-vip .vip-plan')[i].click()
+                          if brand=='DPlay':
+                              assert price in one('#gerar-pix').text
+                              one('#fechar').click()
+                          else:
+                              assert browser.current_url.endswith('#vip-semanal') and price in one('#buy-week').text
+                              browser.get(base+route)
+                              wait.until(lambda _: browser.find_elements(By.CSS_SELECTOR,'#shop-rows .shop-tile'))
+                      print(brand,width,'VIP antes dos combos, prazo e preço OK',flush=True)
                       tickets = browser.find_elements(By.CSS_SELECTOR,'.combo-posters .combo-ticket')
                       assert len(tickets) == 2, brand
                       for index,(units,price) in enumerate([(5,10),(7,15)]):
-                          ticket = browser.find_elements(By.CSS_SELECTOR,'.combo-ticket')[index]
+                          ticket = browser.find_elements(By.CSS_SELECTOR,'.combo-posters .combo-ticket')[index]
                           assert ticket.find_element(By.CSS_SELECTOR,'.ticket-rank').text == str(index+1)
                           assert ticket.find_element(By.CSS_SELECTOR,'.ticket-price').text == f'R$ {price},00'
                           cover = ticket.find_element(By.CSS_SELECTOR,'.ticket-cover')
