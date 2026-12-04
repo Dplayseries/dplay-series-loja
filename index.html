@@ -198,7 +198,30 @@ function abrirCheckout(serie=null,vip=false){
   document.getElementById('copiar-pix').textContent='Copiar código PIX';
   modal.hidden=false;confirmar.hidden=false;pix.hidden=true;
   
-  document.getElementById('gerar-pix').focus();
+  const payment=document.getElementById('gerar-pix');
+  payment.disabled=Boolean(vip);
+  if(vip){
+    const generation=pollGeneration;
+    const note=document.querySelector('#etapa-confirmar .fineprint');
+    note.setAttribute('aria-live','polite');
+    note.textContent='Conferindo o acesso ao grupo VIP…';
+    fetch(API+'/catalogo/planos-vip',{cache:'no-store'}).then(r=>{
+      if(!r.ok)throw Error();return r.json();
+    }).then(plan=>{
+      if(generation!==pollGeneration||modal.hidden)return;
+      if(plan.convites&&plan.vencimento){
+        payment.disabled=false;note.textContent='Depois do Pix confirmado, abra o acesso ao grupo pelo Telegram.';
+      }else{
+        payment.textContent='VIP indisponível · '+vip.preco;
+        note.textContent='O grupo VIP está temporariamente indisponível para novas assinaturas. Você pode continuar comprando séries e combos.';
+      }
+    }).catch(()=>{
+      if(generation===pollGeneration&&!modal.hidden){
+        note.textContent='Não conseguimos confirmar o acesso ao VIP. Feche e tente novamente.';
+      }
+    });
+  }
+  if(!payment.disabled)payment.focus();else document.getElementById('fechar').focus();
 }
 function fecharCheckout(){
  modal.hidden=true;document.body.classList.remove('checkout-open');
