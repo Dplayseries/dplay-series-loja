@@ -128,7 +128,9 @@ jobs:
                           assert .32 < tile_width / width < .45, (brand, tile_width)
                       assert one('.shop-price').text.strip(), brand
                       assert browser.execute_script("return getComputedStyle(document.querySelector('.shop-header')).position") == 'sticky', brand
-                      one('.shop-tile [data-add]').click()
+                      first_add=one('.shop-tile [data-add]')
+                      browser.execute_script("arguments[0].scrollIntoView({block:'center',behavior:'instant'})",first_add)
+                      first_add.click()
                       one('#shop-cart').click()
                       assert title.casefold() in one('#shop-dialog-body').text.casefold(), brand
                       one('#shop-dialog-close').click()
