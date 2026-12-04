@@ -46,6 +46,7 @@ jobs:
                       with urllib.request.urlopen(req, timeout=12) as response:
                           html = response.read(500000).decode()
                       assert 'id="shop-rows"' in html and 'id="banner-loja"' in html, route
+                      if route == '/dplay/': assert 'id="catalogo-mais"' in html
                   import json
                   def get(path):
                       with urllib.request.urlopen(base+path,timeout=15) as r:
@@ -162,7 +163,11 @@ jobs:
                       assert one('#shop-cart-count').get_attribute('hidden'), brand
                       one('#shop-dialog-close').click()
                       one('#shop-categories').click()
-                      assert browser.find_elements(By.CSS_SELECTOR,'#shop-dialog-body a[href*="categoria-"]'), brand
+                      for slug in ('hot','lgbt'):
+                          name=slug.upper()
+                          assert one('#shop-dialog-body a[href$="categoria-'+slug+'"]').text.startswith(name), (brand,name)
+                          assert one('#categoria-'+slug+' h2').get_attribute('textContent')==name
+                          print(brand,width,name,one('#categoria-'+slug+' .shop-count').get_attribute('textContent'),flush=True)
                       one('#shop-dialog-close').click()
                       one('#shop-search-toggle').click()
                       q = one('#shop-search input')
