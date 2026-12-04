@@ -20,7 +20,7 @@
 </div><div id="shop-search" class="shop-wrap shop-search" hidden><div class="search-topbar" id="busca-topo"><div class="search-topbar-inner"><label class="search-area" for="pesquisar-series"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-4-4"></path></svg><input id="pesquisar-series" type="search" placeholder="Qual história você procura?" autocomplete="off" enterkeyhint="search" aria-label="Pesquisar séries"><button id="limpar-pesquisa" class="search-clear" type="button" aria-label="Limpar pesquisa" hidden>×</button></label><section id="title-suggestions" class="search-preview" aria-label="Sugestões de séries" hidden></section></div></div></div></header>
 <main id="inicio"><h1 class="shop-sr">Loja DPlay Series</h1>
 <p id="catalogo-referencia" class="catalog-loading" role="status" hidden>Vitrine recuperada de uma cópia anterior. Consulte disponibilidade e preço no <a href="https://t.me/dplaysuporteoficial" target="_blank" rel="noopener noreferrer">atendimento pelo Telegram</a>. Compras automáticas temporariamente indisponíveis. Já pagou? Não gere outro Pix para o mesmo pedido.</p>
-<div class="shop-wrap" id="shop-deals"><section class="vip-showcase" id="grupo-vip" aria-labelledby="vip-title"><h2 id="vip-title"><span aria-hidden="true">♛</span> Grupo VIP DPlay</h2><div class="vip-plans"><button class="vip-plan" type="button" onclick="abrirCheckout(null, vipPlanos.vip_dplay_1m)" aria-label="Grupo VIP DPlay, 1 mês por R$ 14,99"><img src="./dplay-banner-premium.webp" alt="" decoding="async"><span class="vip-plan-copy"><small>ACESSO AO GRUPO</small><strong>1 mês</strong><b>R$ 14,99</b></span><span class="vip-plus" aria-hidden="true">+</span></button><button class="vip-plan" type="button" onclick="abrirCheckout(null, vipPlanos.vip_dplay_3m)" aria-label="Grupo VIP DPlay, 3 meses por R$ 35,00"><img src="./dplay-banner-premium.webp" alt="" decoding="async"><span class="vip-plan-copy"><small>ACESSO AO GRUPO</small><strong>3 meses</strong><b>R$ 35,00</b></span><span class="vip-plus" aria-hidden="true">+</span></button></div></section><section class="combo-showcase" id="combos" aria-labelledby="shop-combo-title">
+<div id="banner-loja" class="shop-wrap" hidden><img id="imagem-vitrine" alt="Capa da loja" style="display:block;width:100%;height:auto;max-height:360px;object-fit:contain;border-radius:16px;margin:12px 0"></div><div class="shop-wrap" id="shop-deals"><section class="vip-showcase" id="grupo-vip" aria-labelledby="vip-title"><h2 id="vip-title"><span aria-hidden="true">♛</span> Grupo VIP DPlay</h2><div class="vip-plans"><button class="vip-plan" type="button" onclick="abrirCheckout(null, vipPlanos.vip_dplay_1m)" aria-label="Grupo VIP DPlay, 1 mês por R$ 14,99"><img src="./dplay-banner-premium.webp" alt="" decoding="async"><span class="vip-plan-copy"><small>ACESSO AO GRUPO</small><strong>1 mês</strong><b>R$ 14,99</b></span><span class="vip-plus" aria-hidden="true">+</span></button><button class="vip-plan" type="button" onclick="abrirCheckout(null, vipPlanos.vip_dplay_3m)" aria-label="Grupo VIP DPlay, 3 meses por R$ 35,00"><img src="./dplay-banner-premium.webp" alt="" decoding="async"><span class="vip-plan-copy"><small>ACESSO AO GRUPO</small><strong>3 meses</strong><b>R$ 35,00</b></span><span class="vip-plus" aria-hidden="true">+</span></button></div></section><section class="combo-showcase" id="combos" aria-labelledby="shop-combo-title">
   <div class="combo-showcase-head"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M7 3h10v4c0 4-2 7-5 7s-5-3-5-7V3Zm10 2h4v2c0 3-2 5-5 5M7 5H3v2c0 3 2 5 5 5m4 2v4m-4 3h8m-7-3h6"/></svg><h2 id="shop-combo-title">Combos em destaque</h2><a href="./carteira.html">Minha carteira</a></div>
   <div class="combo-posters" aria-label="Combos DPlay">
     <a class="combo-ticket ticket-1" href="./carteira.html#pacote-combo_5_10" aria-label="Combo de 5 séries por R$ 10,00">
@@ -167,6 +167,27 @@ const vipPlanos={
   vip_dplay_1m:{codigo:'vip_dplay_1m',periodo:'1 mês',preco:'R$ 14,99'},
   vip_dplay_3m:{codigo:'vip_dplay_3m',periodo:'3 meses',preco:'R$ 35,00'}
 };
+async function carregarVitrine(){
+ try{
+  const r=await fetch('/dplay-api/catalogo/loja/dplay',{cache:'no-store'});if(!r.ok)return;
+  const data=await r.json();if(data.loja!=='dplay')return;
+  const cards=[...document.querySelectorAll('#grupo-vip .vip-plan, .combo-posters .combo-ticket')];
+  const skus=['vip1m','vip3m','combo5','combo7'];
+  cards.forEach((card,i)=>{
+   const cents=data.precos[skus[i]];if(!Number.isInteger(cents))return;
+   const money=(cents/100).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+   card.querySelector('.vip-plan-copy b,.ticket-price').textContent=money;
+   const title=card.querySelector('.vip-plan-copy strong,.ticket-caption strong').textContent;
+   card.setAttribute('aria-label',(card.classList.contains('vip-plan')?'VIP ':'Combo ')+title+' por '+money);
+   if(i<2){const plano=vipPlanos[i===0?'vip_dplay_1m':'vip_dplay_3m'];plano.preco=money;plano.centavos=cents}
+  });
+  const banner=document.getElementById('banner-loja');
+  if(data.capa_url){const img=document.getElementById('imagem-vitrine');img.onload=()=>banner.hidden=false;img.onerror=()=>banner.hidden=true;img.src='/dplay-api'+data.capa_url}else banner.hidden=true;
+ }catch{}
+}
+carregarVitrine();
+window.addEventListener('pageshow',event=>{if(event.persisted)carregarVitrine()});
+const valorSerie=serie=>(Number(serie?.preco_centavos||400)/100).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
 let vipSelecionado=false;
 let ultimoFocoCheckout=null;
 function abrirCheckout(serie=null,vip=false){
@@ -185,13 +206,13 @@ function abrirCheckout(serie=null,vip=false){
   document.querySelectorAll('.checkout-sub').forEach((element)=>{
     element.replaceChildren(document.createTextNode(titulo+' '));
     const preco=document.createElement('b');
-    preco.textContent='— '+(vip?vip.preco:'R$ 4,00');
+    preco.textContent='— '+(vip?vip.preco:valorSerie(serie));
     element.append(preco);
   });
-  document.querySelector('.order-summary small').textContent=vip?'Acesso ao grupo por '+vip.periodo:'Série completa · Acesso digital';
-  document.querySelector('.order-summary b').textContent=vip?vip.preco:'R$ 4,00';
-  document.querySelector('.total strong').textContent=vip?vip.preco:'R$ 4,00';
-  document.getElementById('gerar-pix').textContent='◆ GERAR PIX — '+(vip?vip.preco:'R$ 4,00');
+  document.querySelector('.order-summary small').textContent=vip?'Acesso ao grupo por '+vip.periodo:(serie?.legenda||'Série completa · Acesso digital');
+  document.querySelector('.order-summary b').textContent=vip?vip.preco:valorSerie(serie);
+  document.querySelector('.total strong').textContent=vip?vip.preco:valorSerie(serie);
+  document.getElementById('gerar-pix').textContent='◆ GERAR PIX — '+(vip?vip.preco:valorSerie(serie));
   document.querySelector('#etapa-confirmar .fineprint').textContent=vip?'Depois de pagar, toque em “Acompanhar minha compra” para receber seu acesso ao Grupo VIP.':'Depois de pagar, toque em “Acompanhar minha compra” para saber como assistir à série.';
   ultimoFocoCheckout=document.activeElement;
   document.body.classList.add('checkout-open');
@@ -300,6 +321,7 @@ async function gerarPix(){
  statusEl.textContent='Preparando seu pedido...';
  try{
   const checkoutData=selectedVip?{produto:selectedVip.codigo}:(selectedSeries?{serie_id:selectedSeries.id}:{});
+  checkoutData.valor_exibido=selectedVip?(selectedVip.centavos??(selectedVip.codigo==='vip_dplay_1m'?1499:3500)):(selectedSeries?.preco_centavos??400);
   const produto=selectedProduct;
   if(!pedidoAtual||pedidoAtual.produto_local!==produto){
    const signedTelegramData=window.Telegram?.WebApp?.initData;
@@ -312,6 +334,7 @@ async function gerarPix(){
    pedidoAtual={...order,produto_local:produto};
   }
   const order=pedidoAtual;
+  if(order.valor_centavos)document.querySelector('#etapa-pix .checkout-sub b').textContent='— '+valorSerie({preco_centavos:order.valor_centavos});
   guardarPedido(order,selectedVip?'Grupo VIP DPlay · '+selectedVip.periodo:String(selectedSeries?.titulo||'Minha série'));
   acompanharLink.href=linkDoPedido(order);acompanharLink.hidden=false;
   copiarAcesso.hidden=false;
@@ -586,7 +609,7 @@ function createShopBrowser(options) {
 }
 
 const shopBrowser = createShopBrowser({
-  brand:'dplay', id:item=>String(item.id), title:item=>item.titulo, price:()=>catalogoReferencia?'Consultar':'R$ 4,00',
+  brand:'dplay', id:item=>String(item.id), title:item=>item.titulo, price:item=>catalogoReferencia?'Consultar':valorSerie(item),
   searchId:'pesquisar-series', catalogAnchor:'#destaques', canBuy:()=>!catalogoReferencia,
   reset:()=>{pesquisaSeries.value=''; selectFavorites(false);},
   art(item, parent) {
@@ -673,11 +696,11 @@ function criarCardSerie(serie){
  const genre=document.createElement('p');genre.className='genre';genre.textContent='Para o seu próximo play';
  const priceRow=document.createElement('div');priceRow.className='price-row';
  const caption=document.createElement('span');caption.className='price-caption';caption.textContent=catalogoReferencia?'Atendimento pelo Telegram':'Sua série por';
- const price=document.createElement('span');price.className='price';price.textContent=catalogoReferencia?'Consultar':'R$ 4,00';
+ const price=document.createElement('span');price.className='price';price.textContent=catalogoReferencia?'Consultar':valorSerie(serie);
  priceRow.append(caption,price);
  const button=document.createElement('button');button.className='buy';button.type='button';
- button.textContent=catalogoReferencia?'Consultar no Telegram':'Quero essa série';button.setAttribute('aria-label','Ver pedido de '+serie.titulo+' por R$ 4,00');
- button.addEventListener('click',()=>abrirCheckout({id:String(serie.id),titulo:serie.titulo}));
+ button.textContent=catalogoReferencia?'Consultar no Telegram':'Quero essa série';button.setAttribute('aria-label','Ver pedido de '+serie.titulo+' por '+valorSerie(serie));
+ button.addEventListener('click',()=>abrirCheckout(serie));
  const note=document.createElement('div');note.className='assurance';note.textContent=catalogoReferencia?'Confirme o título com o atendimento':'Liberada após a confirmação do Pix';
  info.append(title,genre,priceRow,button);if(!catalogoReferencia)info.append(shopBrowser.cartButton(serie));info.append(note);card.append(poster,info);
  return card;
@@ -758,7 +781,7 @@ async function refreshLiveCatalog(){
   if(!response.ok)return;
   const data=await response.json();
   if(!Array.isArray(data.series))return;
-  const signature=items=>JSON.stringify(items.map(s=>[String(s.id),s.titulo,s.genero]));
+  const signature=items=>JSON.stringify(items.map(s=>[String(s.id),s.titulo,s.genero,s.legenda,s.preco_centavos,s.capa_url]));
   if(signature(data.series)!==signature(searchableSeries)||catalogoEstado!=='ready')await carregarCatalogoDplay();
  }catch{}finally{clearTimeout(timeout);refreshingCatalog=false;}
 }

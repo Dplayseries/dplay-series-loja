@@ -80,7 +80,7 @@
    await ensureWallet();
    $('payment').hidden=false;$('pix-content').hidden=true;$('retry-pix').hidden=true;$('pix-status').textContent='Preparando seu Pix...';$('payment').scrollIntoView({behavior:'smooth',block:'start'});
    if(!order||order.pacote!==pack.codigo||order.wallet!==code.slice(-12)){
-    order={...await api('/carteira/recarga',{method:'POST',body:JSON.stringify({pacote:pack.codigo})}),pacote:pack.codigo,wallet:code.slice(-12)};rememberOrder();
+    order={...await api('/carteira/recarga',{method:'POST',body:JSON.stringify({pacote:pack.codigo,valor_exibido:pack.valor_centavos})}),pacote:pack.codigo,wallet:code.slice(-12)};rememberOrder();
    }
    await generatePix();watch();
   }catch(e){$('payment').hidden=false;$('pix-status').textContent=e.message;$('retry-pix').hidden=!order}
