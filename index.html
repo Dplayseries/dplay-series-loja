@@ -9,7 +9,7 @@
 
 
 
-<link rel="stylesheet" href="./dplay.css?v=20261202-combos-poster">
+<link rel="stylesheet" href="./dplay.css?v=20261203-vip-genero">
 </head>
 <body class="dplay-neon shop-home">
 <a class="skip-link" href="#destaques">Pular para o catálogo</a>
@@ -20,7 +20,7 @@
 </div><div id="shop-search" class="shop-wrap shop-search" hidden><div class="search-topbar" id="busca-topo"><div class="search-topbar-inner"><label class="search-area" for="pesquisar-series"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-4-4"></path></svg><input id="pesquisar-series" type="search" placeholder="Qual história você procura?" autocomplete="off" enterkeyhint="search" aria-label="Pesquisar séries"><button id="limpar-pesquisa" class="search-clear" type="button" aria-label="Limpar pesquisa" hidden>×</button></label><section id="title-suggestions" class="search-preview" aria-label="Sugestões de séries" hidden></section></div></div></div></header>
 <main id="inicio"><h1 class="shop-sr">Loja DPlay Series</h1>
 <p id="catalogo-referencia" class="catalog-loading" role="status" hidden>Vitrine recuperada de uma cópia anterior. Consulte disponibilidade e preço no <a href="https://t.me/dplaysuporteoficial" target="_blank" rel="noopener noreferrer">atendimento pelo Telegram</a>. Compras automáticas temporariamente indisponíveis. Já pagou? Não gere outro Pix para o mesmo pedido.</p>
-<div class="shop-wrap" id="shop-deals"><section class="combo-showcase" id="combos" aria-labelledby="shop-combo-title">
+<div class="shop-wrap" id="shop-deals"><section class="vip-showcase" id="grupo-vip" aria-labelledby="vip-title"><h2 id="vip-title"><span aria-hidden="true">♛</span> Grupo VIP DPlay</h2><div class="vip-plans"><button class="vip-plan" type="button" onclick="abrirCheckout(null, vipPlanos.vip_dplay_1m)" aria-label="Grupo VIP DPlay, 1 mês por R$ 14,99"><img src="./dplay-banner-premium.webp" alt="" decoding="async"><span class="vip-plan-copy"><small>ACESSO AO GRUPO</small><strong>1 mês</strong><b>R$ 14,99</b></span><span class="vip-plus" aria-hidden="true">+</span></button><button class="vip-plan" type="button" onclick="abrirCheckout(null, vipPlanos.vip_dplay_3m)" aria-label="Grupo VIP DPlay, 3 meses por R$ 35,00"><img src="./dplay-banner-premium.webp" alt="" decoding="async"><span class="vip-plan-copy"><small>ACESSO AO GRUPO</small><strong>3 meses</strong><b>R$ 35,00</b></span><span class="vip-plus" aria-hidden="true">+</span></button></div></section><section class="combo-showcase" id="combos" aria-labelledby="shop-combo-title">
   <div class="combo-showcase-head"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M7 3h10v4c0 4-2 7-5 7s-5-3-5-7V3Zm10 2h4v2c0 3-2 5-5 5M7 5H3v2c0 3 2 5 5 5m4 2v4m-4 3h8m-7-3h6"/></svg><h2 id="shop-combo-title">Combos em destaque</h2><a href="./carteira.html">Minha carteira</a></div>
   <div class="combo-posters" aria-label="Combos DPlay">
     <a class="combo-ticket ticket-1" href="./carteira.html#pacote-combo_5_10" aria-label="Combo de 5 séries por R$ 10,00">
@@ -59,13 +59,7 @@
   </div>
 </section>
 
-<section id="grupo-vip" class="vip-art-banner" aria-label="Grupo VIP DPlay, assinatura mensal de R$ 19,90">
-  <div class="vip-art-visual">
-    <img class="vip-art-image" src="./vip-grupo-banner.jpg" width="1200" height="582" loading="lazy" decoding="async" alt="Grupo VIP DPlay por R$ 19,90 por mês">
-    <button class="vip-art-button" type="button" aria-label="Quero acessar o Grupo VIP por R$ 19,90 por mês" title="Quero acessar o Grupo VIP" onclick="abrirCheckout(null,true)"><span>Quero acessar o VIP</span></button>
-  </div>
-  <p class="vip-art-description">Novidades da DPlay, avisos de novos títulos e um espaço exclusivo para quem ama séries — tudo em um só lugar.</p>
-</section>
+
 
 
 <section id="top-semana" hidden aria-label="Escolhas da comunidade">
@@ -169,6 +163,10 @@ const confirmar=document.getElementById('etapa-confirmar');
 const pix=document.getElementById('etapa-pix');
 let catalogoReferencia=false;
 let serieSelecionada=null;
+const vipPlanos={
+  vip_dplay_1m:{codigo:'vip_dplay_1m',periodo:'1 mês',preco:'R$ 14,99'},
+  vip_dplay_3m:{codigo:'vip_dplay_3m',periodo:'3 meses',preco:'R$ 35,00'}
+};
 let vipSelecionado=false;
 let ultimoFocoCheckout=null;
 function abrirCheckout(serie=null,vip=false){
@@ -179,21 +177,21 @@ function abrirCheckout(serie=null,vip=false){
   walletLink.href='./carteira.html'+(serie?'?serie='+encodeURIComponent(serie.id):'');
   serieSelecionada=serie;
   vipSelecionado=vip;
-  const titulo=vip ? 'Grupo VIP DPlay' : (serie ? serie.titulo : 'Série selecionada');
-  const capa=vip ? 'grupo-vip.svg' : (serie ? API+'/catalogo/capa/'+encodeURIComponent(serie.id) : '');
+  const titulo=vip ? 'Grupo VIP DPlay · '+vip.periodo : (serie ? serie.titulo : 'Série selecionada');
+  const capa=vip ? './dplay-identidade.png' : (serie ? API+'/catalogo/capa/'+encodeURIComponent(serie.id) : '');
   document.querySelector('.order-summary img').src=capa;
   document.querySelector('.order-summary img').alt='Capa de '+titulo;
   document.querySelector('.order-summary strong').textContent=titulo;
   document.querySelectorAll('.checkout-sub').forEach((element)=>{
     element.replaceChildren(document.createTextNode(titulo+' '));
     const preco=document.createElement('b');
-    preco.textContent=vip?'— R$ 19,90/mês':'— R$ 4,00';
+    preco.textContent='— '+(vip?vip.preco:'R$ 4,00');
     element.append(preco);
   });
-  document.querySelector('.order-summary small').textContent=vip?'Assinatura mensal · Acesso individual':'Série completa · Acesso digital';
-  document.querySelector('.order-summary b').textContent=vip?'R$ 19,90/mês':'R$ 4,00';
-  document.querySelector('.total strong').textContent=vip?'R$ 19,90 (mensalidade)':'R$ 4,00';
-  document.getElementById('gerar-pix').textContent=vip?'◆ GERAR PIX — R$ 19,90 (mensalidade)':'◆ GERAR PIX — R$ 4,00';
+  document.querySelector('.order-summary small').textContent=vip?'Acesso ao grupo por '+vip.periodo:'Série completa · Acesso digital';
+  document.querySelector('.order-summary b').textContent=vip?vip.preco:'R$ 4,00';
+  document.querySelector('.total strong').textContent=vip?vip.preco:'R$ 4,00';
+  document.getElementById('gerar-pix').textContent='◆ GERAR PIX — '+(vip?vip.preco:'R$ 4,00');
   document.querySelector('#etapa-confirmar .fineprint').textContent=vip?'Depois de pagar, toque em “Acompanhar minha compra” para receber seu acesso ao Grupo VIP.':'Depois de pagar, toque em “Acompanhar minha compra” para saber como assistir à série.';
   ultimoFocoCheckout=document.activeElement;
   document.body.classList.add('checkout-open');
@@ -268,7 +266,7 @@ async function gerarPix(){
  if(btnPix.disabled)return;
  const selectedSeries=serieSelecionada;
  const selectedVip=vipSelecionado;
- const selectedProduct=selectedVip?'grupo_vip_dplay':String(selectedSeries?.id||'');
+ const selectedProduct=selectedVip?selectedVip.codigo:String(selectedSeries?.id||'');
  const selectedGeneration=pollGeneration;
  const stillSelected=()=>!modal.hidden&&pollGeneration===selectedGeneration;
  btnPix.disabled=true;tentarPix.hidden=true;
@@ -278,7 +276,7 @@ async function gerarPix(){
  const linkAnterior=document.getElementById('resgatar-serie');if(linkAnterior)linkAnterior.hidden=true;
  statusEl.textContent='Preparando seu pedido...';
  try{
-  const checkoutData=selectedVip?{produto:'grupo_vip_dplay'}:(selectedSeries?{serie_id:selectedSeries.id}:{});
+  const checkoutData=selectedVip?{produto:selectedVip.codigo}:(selectedSeries?{serie_id:selectedSeries.id}:{});
   const produto=selectedProduct;
   if(!pedidoAtual||pedidoAtual.produto_local!==produto){
    const signedTelegramData=window.Telegram?.WebApp?.initData;
@@ -286,12 +284,12 @@ async function gerarPix(){
    const response=await fetch(API+'/publico/pedido',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(checkoutData)});
    const order=await response.json();
    if(!response.ok)throw Error(order.detail||'Não foi possível criar seu pedido.');
-   guardarPedido(order,selectedVip?'Grupo VIP DPlay':String(selectedSeries?.titulo||'Minha série'));
+   guardarPedido(order,selectedVip?'Grupo VIP DPlay · '+selectedVip.periodo:String(selectedSeries?.titulo||'Minha série'));
    if(!stillSelected())return;
    pedidoAtual={...order,produto_local:produto};
   }
   const order=pedidoAtual;
-  guardarPedido(order,selectedVip?'Grupo VIP DPlay':String(selectedSeries?.titulo||'Minha série'));
+  guardarPedido(order,selectedVip?'Grupo VIP DPlay · '+selectedVip.periodo:String(selectedSeries?.titulo||'Minha série'));
   acompanharLink.href=linkDoPedido(order);acompanharLink.hidden=false;
   copiarAcesso.hidden=false;
   statusEl.textContent='Pedido salvo. Preparando o Pix...';
@@ -399,7 +397,7 @@ function createShopBrowser(options) {
   function collection(item) {
     const field = [item.category, item.categoria, item.genre, item.genero, item.genres, item.categorias]
       .flat().find(value => typeof value === 'string' && value.trim() && value.length < 60);
-    if (field) return field.trim();
+    if (field) return field==='A classificar'?'Mais histórias':field.trim();
     const title = fold(options.title(item));
     return themes.find(([, pattern]) => pattern.test(title))?.[0] || 'Mais histórias';
   }
@@ -534,6 +532,10 @@ function createShopBrowser(options) {
       const key = collection(item);
       if (!grouped.has(key)) grouped.set(key,[]);
       grouped.get(key).push(item);
+      if (key !== 'Dublados' && /\bdublad/.test(fold(options.title(item)))) {
+        if (!grouped.has('Dublados')) grouped.set('Dublados', []);
+        grouped.get('Dublados').push(item);
+      }
     }
     const collections = [...grouped].sort(([a],[b]) => Number(a==='Mais histórias')-Number(b==='Mais histórias') || a.localeCompare(b,'pt-BR'));
     groups = collections.map(([name,items],i) => ({name,items,anchor:'categoria-'+(i+1)}));
@@ -733,7 +735,7 @@ async function refreshLiveCatalog(){
   if(!response.ok)return;
   const data=await response.json();
   if(!Array.isArray(data.series))return;
-  const signature=items=>JSON.stringify(items.map(s=>[String(s.id),s.titulo]));
+  const signature=items=>JSON.stringify(items.map(s=>[String(s.id),s.titulo,s.genero]));
   if(signature(data.series)!==signature(searchableSeries)||catalogoEstado!=='ready')await carregarCatalogoDplay();
  }catch{}finally{clearTimeout(timeout);refreshingCatalog=false;}
 }

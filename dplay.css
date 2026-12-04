@@ -595,3 +595,16 @@ body.shop-home.nox-neon {
 .combo-ticket:is(:hover,:focus-visible) .ticket-cover { border-color:var(--shop-accent); }
 .combo-card[id]:target { outline:3px solid var(--combo-focus,#ffc285); outline-offset:-3px; scroll-margin-top:80px; }
 .combo-card[id]:target { --combo-focus:#c69aff; }
+
+/* VIP plans sit above the numbered combo posters on both mobile and desktop. */
+.vip-showcase{--vip-bg:#351c58;--vip-edge:#8856bd;--vip-light:#e6c8ff;margin:15px 0 20px;color:#fff}
+.vip-showcase[hidden]{display:none}
+.vip-showcase h2{display:flex;align-items:center;gap:8px;margin:0 0 10px;font-family:inherit;font-weight:700;line-height:1.2;font-size:18px;color:#fff}
+.vip-showcase h2>span{color:var(--vip-light);font-size:23px}
+.vip-plans{display:flex;flex-wrap:wrap;gap:10px}
+.vip-plan{box-sizing:border-box;isolation:isolate;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:space-between;min-height:100px;width:clamp(145px,44%,242px);padding:13px 12px;text-align:left;border:1px solid var(--vip-edge);border-radius:12px;background:var(--vip-bg);color:#fff;font:inherit;text-decoration:none;cursor:pointer}
+.vip-plan img,.vip-plan:after{position:absolute;inset:0;z-index:-1;height:100%;width:100%;object-fit:cover;object-position:65% 32%}
+.vip-plan:after{content:'';background:linear-gradient(95deg,var(--vip-bg) 5%,color-mix(in srgb,var(--vip-bg) 80%,transparent) 52%,#12091828)}
+.vip-plan-copy{display:grid;gap:4px}.vip-plan-copy small{font-size:9px;letter-spacing:.10em;font-weight:800;color:var(--vip-light)}.vip-plan-copy strong{font-size:24px;line-height:1}.vip-plan-copy b{color:white;font-size:16px}
+.vip-plus{align-self:flex-end;display:grid;place-content:center;width:26px;height:26px;border-radius:8px;color:#201526;background:var(--vip-light);font-size:19px;font-weight:bold}
+.vip-plan:focus-visible{outline:3px solid white;outline-offset:3px}.vip-plan:hover{border-color:white}
