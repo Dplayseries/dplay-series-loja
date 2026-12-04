@@ -608,3 +608,7 @@ body.shop-home.nox-neon {
 .vip-plan-copy{display:grid;gap:4px}.vip-plan-copy small{font-size:9px;letter-spacing:.10em;font-weight:800;color:var(--vip-light)}.vip-plan-copy strong{font-size:24px;line-height:1}.vip-plan-copy b{color:white;font-size:16px}
 .vip-plus{align-self:flex-end;display:grid;place-content:center;width:26px;height:26px;border-radius:8px;color:#201526;background:var(--vip-light);font-size:19px;font-weight:bold}
 .vip-plan:focus-visible{outline:3px solid white;outline-offset:3px}.vip-plan:hover{border-color:white}
+
+/* Keep focused controls clear of the persistent menu and bottom navigation. */
+html:has(body.shop-home){scroll-padding-block:65px calc(62px + env(safe-area-inset-bottom));}
+.shop-home .shop-tile-actions :is(button,a){scroll-margin-block:10px;}
