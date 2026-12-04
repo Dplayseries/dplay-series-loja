@@ -59,7 +59,7 @@ jobs:
                   assert get('/vip/readiness')['can_read_video'], 'Aguardando leitura do vídeo privado'
                   plano=get('/dplay-api/catalogo/planos-vip')
                   assert [(p['meses'],p['centavos']) for p in plano['planos']]==[(1,1499),(3,3500)]
-                  assert 'estado' in plano, 'Aguardando conferência do grupo e proteção do Pix'
+                  assert 'checagens' in plano and (plano.get('vencimento') or plano['checagens']), 'Aguardando conferência do grupo'
                   print('VIP DPlay no Telegram',plano,flush=True)
                   print('Leitura privada de vídeo real confirmada',flush=True)
                   print('Gêneros públicos DPlay',len(d),'NoxPlay',len(n),'e campo de edição no painel OK',flush=True)
@@ -126,6 +126,7 @@ jobs:
                           browser.get(base+route)
                           wait.until(lambda _: browser.find_elements(By.CSS_SELECTOR,'#grupo-vip .vip-plan'))
                       print(brand,width,'capas, preços e seleção dos combos 5 e 7 OK',flush=True)
+                      wait.until(lambda _: browser.find_elements(By.CSS_SELECTOR,'.shop-poster-title'))
                       title = one('.shop-poster-title').text
                       assert title and browser.execute_script('return document.documentElement.scrollWidth <= innerWidth+1'), brand
                       if width == 390:
