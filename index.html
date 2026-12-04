@@ -187,6 +187,7 @@ async function carregarVitrine(){
 }
 carregarVitrine();
 window.addEventListener('pageshow',event=>{if(event.persisted)carregarVitrine()});
+const capaSerie=item=>API+'/catalogo/capa/'+encodeURIComponent(String(item.id))+(Number.isSafeInteger(item.capa_versao)&&item.capa_versao>0?'?v='+item.capa_versao:'');
 const valorSerie=serie=>(Number(serie?.preco_centavos||400)/100).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
 let vipSelecionado=false;
 let ultimoFocoCheckout=null;
@@ -199,7 +200,7 @@ function abrirCheckout(serie=null,vip=false){
   serieSelecionada=serie;
   vipSelecionado=vip;
   const titulo=vip ? 'Grupo VIP DPlay · '+vip.periodo : (serie ? serie.titulo : 'Série selecionada');
-  const capa=vip ? './dplay-identidade.png' : (serie ? API+'/catalogo/capa/'+encodeURIComponent(serie.id) : '');
+  const capa=vip ? './dplay-identidade.png' : (serie ? capaSerie(serie) : '');
   document.querySelector('.order-summary img').src=capa;
   document.querySelector('.order-summary img').alt='Capa de '+titulo;
   document.querySelector('.order-summary strong').textContent=titulo;
@@ -520,7 +521,7 @@ function createShopBrowser(options) {
     const art = element('div','shop-detail-art'); options.art(item,art);
     const text = element('div','shop-detail-copy');
     text.append(element('span','shop-price',options.price(item)));
-    const note = item.sinopse || item.descricao || 'Série completa com acesso digital.';
+    const note = item.legenda || item.sinopse || item.descricao || 'Série completa com acesso digital.';
     text.append(element('p','',note),options.checkout(item,() => dialog.close()));
     if (options.favorite) text.append(options.favorite(item));
     wrap.append(art,text); panel.append(wrap);
@@ -617,7 +618,7 @@ const shopBrowser = createShopBrowser({
     const image = document.createElement('img');
     image.alt=''; image.loading='lazy'; image.decoding='async';
     image.addEventListener('error',()=>{image.hidden=true;},{once:true});
-    image.src=API+'/catalogo/capa/'+encodeURIComponent(item.id); parent.append(image);
+    image.src=capaSerie(item); parent.append(image);
   },
   details:(item,show)=>show(item), favorite,
   checkout(item,close) {
@@ -645,7 +646,7 @@ function renderNeonShelf(series){
  if(catalogoReferencia)return;
  for(const item of series.slice(0,6)){
   const card=document.createElement('article');card.className='neon-feature';const open=document.createElement('button');open.type='button';open.className='neon-open';open.setAttribute('aria-label','Ver pedido de '+item.titulo);
-  const img=document.createElement('img');img.src=API+'/catalogo/capa/'+encodeURIComponent(item.id);img.alt='';img.loading='lazy';img.decoding='async';img.addEventListener('error',()=>{img.hidden=true;},{once:true});
+  const img=document.createElement('img');img.src=capaSerie(item);img.alt='';img.loading='lazy';img.decoding='async';img.addEventListener('error',()=>{img.hidden=true;},{once:true});
   const name=document.createElement('span');name.className='neon-title';name.textContent=item.titulo;const play=document.createElement('span');play.className='neon-play';play.setAttribute('aria-hidden','true');play.innerHTML='<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h2l3 13h12l3-9H5"/><circle cx="9" cy="21" r="1"/><circle cx="18" cy="21" r="1"/></svg>';
   open.append(img,name,play);open.addEventListener('click',()=>abrirCheckout(item));card.append(open,favorite(item));rail.append(card);
  }
@@ -655,7 +656,7 @@ document.getElementById('neon-saved').addEventListener('click',()=>{pesquisaSeri
 document.getElementById('neon-discover').addEventListener('click',()=>{if(searchableSeries.length&&!catalogoReferencia)abrirCheckout(searchableSeries[Math.floor(Math.random()*searchableSeries.length)]);});
 const searchPreview=document.getElementById('title-suggestions');
 wireTitleSuggestions(pesquisaSeries,searchPreview);
-function previewSeries(){showTitleSuggestions({input:pesquisaSeries,panel:searchPreview,items:searchableSeries,titleOf:item=>item.titulo,coverOf:item=>API+'/catalogo/capa/'+encodeURIComponent(item.id),onSelect:item=>{searchPreview.hidden=true;abrirCheckout(item);},onMore:()=>document.getElementById('destaques').scrollIntoView({behavior:'smooth',block:'start'})});}
+function previewSeries(){showTitleSuggestions({input:pesquisaSeries,panel:searchPreview,items:searchableSeries,titleOf:item=>item.titulo,coverOf:item=>capaSerie(item),onSelect:item=>{searchPreview.hidden=true;abrirCheckout(item);},onMore:()=>document.getElementById('destaques').scrollIntoView({behavior:'smooth',block:'start'})});}
 function normalizarBusca(valor){return String(valor||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('pt-BR').trim();}
 function filtrarSeries(){
  const busca=normalizarBusca(pesquisaSeries.value);
@@ -686,7 +687,7 @@ function criarCardSerie(serie){
  const card=document.createElement('article');card.className='card';card.dataset.seriesId=String(serie.id);
  const poster=document.createElement('div');poster.className='poster';
  const img=document.createElement('img');
- if(!catalogoReferencia)img.src=API+'/catalogo/capa/'+encodeURIComponent(String(serie.id));else{img.hidden=true;poster.classList.add('cover-unavailable');}
+ if(!catalogoReferencia)img.src=capaSerie(serie);else{img.hidden=true;poster.classList.add('cover-unavailable');}
  img.alt='Capa de '+serie.titulo;img.loading='lazy';img.decoding='async';img.width=300;img.height=400;
  img.addEventListener('error',()=>{img.hidden=true;poster.classList.add('cover-unavailable');},{once:true});
  const pill=document.createElement('span');pill.className='pill';pill.textContent=catalogoReferencia?'Consultar disponibilidade':'Acesso digital';
