@@ -190,3 +190,40 @@ jobs:
                       assert one('#shop-dialog-body .shop-cart-row strong').text, brand
                       print(brand,width,'catálogo, carrinho, categorias e busca OK',flush=True)
           PY
+      - name: Conferir a recuperação do catálogo da NoxPlay no celular
+        run: |
+          python3 - <<'PY'
+          import shutil
+          from selenium import webdriver
+          from selenium.webdriver.chrome.options import Options
+          from selenium.webdriver.chrome.service import Service
+          from selenium.webdriver.common.by import By
+          from selenium.webdriver.support.ui import WebDriverWait
+
+          options = Options()
+          for flag in ('--headless=new', '--no-sandbox', '--disable-dev-shm-usage', '--window-size=390,844'):
+              options.add_argument(flag)
+          with webdriver.Chrome(service=Service(shutil.which('chromedriver')), options=options) as browser:
+              browser.execute_cdp_cmd('Page.addScriptToEvaluateOnNewDocument', {'source': """
+                  const fetchOriginal = window.fetch.bind(window);
+                  window.catalogReadTimes = [];
+                  window.fetch = function(input, init) {
+                      const url = new URL(input instanceof Request ? input.url : input, location.href);
+                      const method = init?.method || (input instanceof Request ? input.method : 'GET');
+                      if (url.origin === location.origin && url.pathname === '/catalog' && method === 'GET') {
+                          window.catalogReadTimes.push(performance.now());
+                          if (window.catalogReadTimes.length === 1) {
+                              return Promise.reject(new TypeError('Simulação de queda de conexão'));
+                          }
+                      }
+                      return fetchOriginal(input, init);
+                  };
+              """})
+              browser.get('https://177-153-53-229.sslip.io/')
+              WebDriverWait(browser, 40).until(
+                  lambda driver: any(card.is_displayed() for card in driver.find_elements(By.CSS_SELECTOR, '#shop-rows .shop-tile'))
+              )
+              reads = browser.execute_script('return window.catalogReadTimes')
+              assert len(reads) >= 2 and 0 < reads[1] - reads[0] < 5000, reads
+              print('Catálogo voltou a exibir séries após interrupção da primeira consulta.')
+          PY
