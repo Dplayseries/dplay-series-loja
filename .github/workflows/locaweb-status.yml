@@ -14,21 +14,27 @@ jobs:
         run: |
           python3 - <<'PY'
           import concurrent.futures, json, time, urllib.request
+          base='https://177-153-53-229.sslip.io'
           def probe(p):
               start=time.monotonic()
               try:
-                  with urllib.request.urlopen('https://177-153-53-229.sslip.io'+p,timeout=45) as f: b=f.read()
+                  with urllib.request.urlopen(base+p,timeout=25) as f:
+                      b=f.read()
+                      status=f.status
                   if p in ('/','/dplay/','/painel/'): v=[x for x in ('id="banner-loja"','id="tab-generos"','id="loja-editor"') if x in b.decode()]
                   elif p in ('/vip/readiness','/dplay-api/catalogo/planos-vip'): v=json.loads(b)
+                  elif p=='/health': v={'ok':json.loads(b).get('status')=='ok'}
+                  elif p=='/storefront.js': v={'script':b'createShopBrowser' in b}
+                  elif p=='/dplay-api/catalogo/loja/noxplay': v={'loja':json.loads(b).get('loja')}
                   elif p=='/commerce/status': v={'sales_enabled':json.loads(b).get('sales_enabled')}
                   else:
                       v=json.loads(b)
                       if isinstance(v,dict): v=v.get('series',[])
                       v={'titulos':len(v),'generos':sum(bool(x.get('genre') or x.get('genero')) for x in v)}
-                  print(p,v,'segundos',round(time.monotonic()-start,2),flush=True)
+                  print(p,status,v,'segundos',round(time.monotonic()-start,2),flush=True)
               except Exception as e: print(p,type(e).__name__,str(e)[:120],flush=True)
           with concurrent.futures.ThreadPoolExecutor(4) as pool:
-              list(pool.map(probe,['/','/dplay/','/catalog','/dplay-api/catalogo/series','/painel/','/vip/readiness','/commerce/status','/dplay-api/catalogo/planos-vip']))
+              list(pool.map(probe,['/','/health','/storefront.js','/dplay-api/catalogo/loja/noxplay','/dplay/','/catalog','/dplay-api/catalogo/series','/painel/','/vip/readiness','/commerce/status','/dplay-api/catalogo/planos-vip']))
           PY
   verify:
     runs-on: ubuntu-latest
