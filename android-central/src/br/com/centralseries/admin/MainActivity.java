@@ -14,7 +14,7 @@ import android.widget.*;
 public final class MainActivity extends Activity {
     private static final String HOST = "177-153-53-229.sslip.io";
     private static final String PANEL = "https://" + HOST + "/painel/";
-    private static final int CHOOSE_IMAGE = 41;
+    private static final int CHOOSE_FILE = 41;
     private WebView web;
     private ValueCallback<Uri[]> chooser;
     private ProgressBar progress;
@@ -67,9 +67,26 @@ public final class MainActivity extends Activity {
                 if(chooser!=null) chooser.onReceiveValue(null);
                 chooser=callback;
                 Intent intent=new Intent(Intent.ACTION_OPEN_DOCUMENT);
-                intent.setType("image/*");
+                // Honor the accept attribute of the active HTML file input.
+                // Use the media family so Android providers that report generic
+                // video MIME types can still display MP4 files.
+                boolean images=false, videos=false, other=false;
+                String[] accepted=params.getAcceptTypes();
+                if(accepted!=null) for(String group:accepted){
+                    if(group==null) continue;
+                    for(String raw:group.split(",")){
+                        String type=raw.trim().toLowerCase(java.util.Locale.ROOT);
+                        if(type.isEmpty()) continue;
+                        if(type.startsWith("video/") || type.equals(".mp4")) videos=true;
+                        else if(type.startsWith("image/") || type.equals(".png") ||
+                            type.equals(".jpg") || type.equals(".jpeg") || type.equals(".webp")) images=true;
+                        else other=true;
+                    }
+                }
+                intent.setType(videos && !images && !other ? "video/*" :
+                    images && !videos && !other ? "image/*" : "*/*");
                 intent.addCategory(Intent.CATEGORY_OPENABLE);
-                try { startActivityForResult(intent,CHOOSE_IMAGE); }
+                try { startActivityForResult(intent,CHOOSE_FILE); }
                 catch(ActivityNotFoundException e){ chooser.onReceiveValue(null); chooser=null; }
                 return true;
             }
@@ -85,7 +102,7 @@ public final class MainActivity extends Activity {
     }
     @Override protected void onActivityResult(int request,int result,Intent data){
         super.onActivityResult(request,result,data);
-        if(request==CHOOSE_IMAGE && chooser!=null){
+        if(request==CHOOSE_FILE && chooser!=null){
             Uri uri=result==RESULT_OK&&data!=null?data.getData():null;
             chooser.onReceiveValue(uri==null?null:new Uri[]{uri});
             chooser=null;

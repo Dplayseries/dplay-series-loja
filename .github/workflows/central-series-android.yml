@@ -24,9 +24,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          tag=central-series-android-v1.0
+          tag=central-series-android-v1.1
           if gh release view "$tag" >/dev/null 2>&1; then
             echo "Version already published; refusing to replace its signing identity."
             exit 1
           fi
-          gh release create "$tag" android-central/dist/Central-Series.apk android-central/dist/Central-Series.apk.sha256 --target "$GITHUB_SHA" --title "Central Séries Android 1.0" --notes "Aplicativo Android para acessar o painel privado DPlay + NoxPlay. Requer senha e conexão à internet. Instale somente de uma fonte confiável."
+          gh release create "$tag" android-central/dist/Central-Series.apk android-central/dist/Central-Series.apk.sha256 --target "$GITHUB_SHA" --title "Central Séries Android 1.1" --notes "Aplicativo Android para acessar o painel privado DPlay + NoxPlay. Corrige a seleção de vídeos MP4 no painel. Requer senha e conexão à internet. A versão anterior pode precisar ser desinstalada se a assinatura for diferente. Instale somente de uma fonte confiável."
