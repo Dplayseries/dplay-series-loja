@@ -612,3 +612,13 @@ body.shop-home.nox-neon {
 /* Keep focused controls clear of the persistent menu and bottom navigation. */
 html:has(body.shop-home){scroll-padding-block:65px calc(62px + env(safe-area-inset-bottom));}
 .shop-home .shop-tile-actions :is(button,a){scroll-margin-block:10px;}
+
+/* Offscreen shelves do not need layout/paint until approaching the viewport. */
+@supports (content-visibility:auto) {
+ .shop-home .shop-shelf {content-visibility:auto;contain-intrinsic-size:auto 320px;}
+}
+@media (prefers-reduced-motion:reduce) {
+ .shop-home .shop-rail {scroll-behavior:auto;}
+ .shop-home .shop-tile,.shop-home .shop-tile-actions :is(button,a) {transition:none;}
+}
+.shop-home .shop-tile-actions .shop-primary {min-height:40px;display:flex;align-items:center;justify-content:center;white-space:normal;}

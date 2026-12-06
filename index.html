@@ -109,15 +109,16 @@ function rankTitleMatches(items, query, titleOf) {
  const stop=new Set(['a','o','as','os','de','da','do','das','dos','e','um','uma','no','na']);
  const words=term.split(' ').filter(word=>!stop.has(word));
  const close=(a,b)=>{
+  // One substitution, insertion, deletion or adjacent swap. Linear time,
+  // without allocating a full edit-distance matrix for every catalog word.
   if(a.length<5||Math.abs(a.length-b.length)>1)return false;
-  if(a.length===b.length){const mismatches=[];for(let i=0;i<a.length;i++)if(a[i]!==b[i])mismatches.push(i);if(mismatches.length===2){const [i,j]=mismatches;if(j===i+1&&a[i]===b[j]&&a[j]===b[i])return true;}}
-  let previous=Array.from({length:b.length+1},(_,i)=>i);
-  for(let i=1;i<=a.length;i++){
-   const row=[i];
-   for(let j=1;j<=b.length;j++)row[j]=Math.min(row[j-1]+1,previous[j]+1,previous[j-1]+(a[i-1]!==b[j-1]));
-   previous=row;
+  let i=0;while(i<Math.min(a.length,b.length)&&a[i]===b[i])i++;
+  if(a.length===b.length){
+   if(i===a.length)return true;
+   if(a.slice(i+1)===b.slice(i+1))return true;
+   return i+1<a.length&&a[i]===b[i+1]&&a[i+1]===b[i]&&a.slice(i+2)===b.slice(i+2);
   }
-  return previous[b.length]<=1;
+  return a.length>b.length?a.slice(i+1)===b.slice(i):a.slice(i)===b.slice(i+1);
  };
  const results=items.map((item,index)=>{
   const {title,plain,tokens}=entry.titles[index];
@@ -526,9 +527,12 @@ function createShopBrowser(options) {
     const foot = element('div','shop-tile-foot');
     foot.append(element('span','shop-price',options.price(item)));
     const actions = element('div','shop-tile-actions');
-    actions.append(button('Ver mais','shop-primary',() => options.details(item, detailPanel)));
     if (options.canBuy()) {
-      actions.append(cartButton(item));
+      const buy = options.checkout(item,() => {if(dialog.open)dialog.close();});
+      buy.classList.add('shop-primary');
+      actions.append(buy,cartButton(item));
+    } else {
+      actions.append(button('Ver mais','shop-primary',() => options.details(item, detailPanel)));
     }
     foot.append(actions); node.append(artwork,foot); return node;
   }
@@ -647,7 +651,7 @@ const shopBrowser = createShopBrowser({
   details:(item,show)=>show(item), favorite,
   checkout(item,close) {
     const button=document.createElement('button'); button.type='button'; button.className='shop-primary';
-    button.textContent=catalogoReferencia?'Consultar':'Finalizar série';
+    button.textContent=catalogoReferencia?'Consultar':'Comprar agora';
     button.addEventListener('click',()=>{close(); abrirCheckout(item);}); return button;
   }
 });
@@ -721,8 +725,8 @@ function criarCardSerie(serie){
  const card=document.createElement('article');card.className='card';card.dataset.seriesId=String(serie.id);
  const poster=document.createElement('div');poster.className='poster';
  const img=document.createElement('img');
- if(!catalogoReferencia)img.src=capaSerie(serie);else{img.hidden=true;poster.classList.add('cover-unavailable');}
  img.alt='Capa de '+serie.titulo;img.loading='lazy';img.decoding='async';img.width=300;img.height=400;
+ if(!catalogoReferencia)img.src=capaSerie(serie);else{img.hidden=true;poster.classList.add('cover-unavailable');}
  img.addEventListener('error',()=>{img.hidden=true;poster.classList.add('cover-unavailable');},{once:true});
  const pill=document.createElement('span');pill.className='pill';pill.textContent=catalogoReferencia?'Consultar disponibilidade':'Acesso digital';
  poster.append(img,pill);if(!catalogoReferencia){const open=document.createElement('button');open.type='button';open.className='neon-cover-open';open.setAttribute('aria-label','Ver pedido de '+serie.titulo);open.addEventListener('click',()=>abrirCheckout(serie));poster.append(open,favorite(serie));}
@@ -734,7 +738,7 @@ function criarCardSerie(serie){
  const price=document.createElement('span');price.className='price';price.textContent=catalogoReferencia?'Consultar':valorSerie(serie);
  priceRow.append(caption,price);
  const button=document.createElement('button');button.className='buy';button.type='button';
- button.textContent=catalogoReferencia?'Consultar no Telegram':'Quero essa série';button.setAttribute('aria-label','Ver pedido de '+serie.titulo+' por '+valorSerie(serie));
+ button.textContent=catalogoReferencia?'Consultar no Telegram':'Comprar agora';button.setAttribute('aria-label','Ver pedido de '+serie.titulo+' por '+valorSerie(serie));
  button.addEventListener('click',()=>abrirCheckout(serie));
  const note=document.createElement('div');note.className='assurance';note.textContent=catalogoReferencia?'Confirme o título com o atendimento':'Liberada após a confirmação do Pix';
  info.append(title,genre,priceRow,button);if(!catalogoReferencia)info.append(shopBrowser.cartButton(serie));info.append(note);card.append(poster,info);
