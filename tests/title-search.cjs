@@ -37,3 +37,12 @@ test('preview uses thumbnails, plain text and safe selection without creating a 
  ctx.showTitleSuggestions({input,panel,items:[{title:'<img src=x onerror=steal()> literal'}],titleOf:x=>x.title,coverOf:()=> 'javascript:steal()',hrefOf:()=>'/safe',onMore(){}});
  const safe=panel.children.find(x=>x.className==='search-preview-item');assert.equal(safe.href,'/safe');assert.equal(safe.children[0].children.length,0);assert.match(safe.children[1].textContent,/<img/);
 });
+
+test('one and two letters prioritize title prefixes, then word prefixes, without middle-of-word noise',()=>{
+ const {ctx}=setup();const list=[{title:'Coração de Ajoelhar',id:1},{title:'Meu João',id:2},{title:'Jornada do Amor',id:3},{title:'O Jogo',id:4},{title:'Joana',id:5}];
+ const rank=q=>ctx.rankTitleMatches(list,q,x=>x.title);
+ assert.deepEqual(Array.from(rank('jo'),x=>x.item.id),[3,4,5,2]);
+ assert.deepEqual(Array.from(rank('joa'),x=>x.item.id),[5,2]);
+ assert.equal(rank('jo'),rank('JO'));
+ assert.equal(ctx.rankTitleMatches([{title:'Jovem',id:6}],'jo',x=>x.title)[0].item.id,6);
+});

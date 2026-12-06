@@ -17,7 +17,7 @@
 <details class="shop-menu" id="shop-menu"><summary aria-label="Menu da loja"><svg class="shop-glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18M3 12h18M3 19h18"/></svg></summary><nav class="shop-menu-box" aria-label="Menu da loja"><a href="./">Início</a><a href="#destaques">Catálogo completo</a><a href="./carteira.html">Combos e carteira</a><a href="./streaming.html">Meus acessos</a><a href="https://t.me/dplaysuporteoficial" target="_blank" rel="noopener noreferrer">Suporte</a></nav></details>
 <a class="shop-brand" href="./" aria-label="Página inicial"><img src="./dplay-identidade.png" alt="" width="34" height="34"><strong>D<span>Play</span></strong></a>
 <button id="shop-search-toggle" class="shop-icon" type="button" aria-label="Pesquisar séries" aria-expanded="false" aria-controls="shop-search"><svg class="shop-glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 21l-5.2-5.2 M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0"/></svg></button>
-</div><div id="shop-search" class="shop-wrap shop-search" hidden><div class="search-topbar" id="busca-topo"><div class="search-topbar-inner"><label class="search-area" for="pesquisar-series"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-4-4"></path></svg><input id="pesquisar-series" type="search" placeholder="Qual história você procura?" autocomplete="off" enterkeyhint="search" aria-label="Pesquisar séries"><button id="limpar-pesquisa" class="search-clear" type="button" aria-label="Limpar pesquisa" hidden>×</button></label><section id="title-suggestions" class="search-preview" aria-label="Sugestões de séries" hidden></section></div></div></div></header>
+</div><div id="shop-search" class="shop-wrap shop-search" hidden><div class="search-topbar" id="busca-topo"><div class="search-topbar-inner"><label class="search-area" for="pesquisar-series"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-4-4"></path></svg><input id="pesquisar-series" type="search" placeholder="Digite o nome da série" autocomplete="off" enterkeyhint="search" aria-label="Pesquisar séries"><button id="limpar-pesquisa" class="search-clear" type="button" aria-label="Limpar pesquisa" hidden>×</button></label><section id="title-suggestions" class="search-preview" aria-label="Sugestões de séries" hidden></section></div></div></div></header>
 <main id="inicio"><h1 class="shop-sr">Loja DPlay Series</h1>
 <p id="catalogo-referencia" class="catalog-loading" role="status" hidden>Vitrine recuperada de uma cópia anterior. Consulte disponibilidade e preço no <a href="https://t.me/dplaysuporteoficial" target="_blank" rel="noopener noreferrer">atendimento pelo Telegram</a>. Compras automáticas temporariamente indisponíveis. Já pagou? Não gere outro Pix para o mesmo pedido.</p>
 <div id="banner-loja" class="shop-wrap" hidden><img id="imagem-vitrine" alt="Capa da loja" style="display:block;width:100%;height:auto;max-height:360px;object-fit:contain;border-radius:16px;margin:12px 0"></div><div class="shop-wrap" id="shop-deals"><section class="vip-showcase" id="grupo-vip" aria-labelledby="vip-title"><h2 id="vip-title"><span aria-hidden="true">♛</span> Grupo VIP DPlay</h2><div class="vip-plans"><button class="vip-plan" type="button" onclick="abrirCheckout(null, vipPlanos.vip_dplay_1m)" aria-label="Grupo VIP DPlay, 1 mês por R$ 14,99"><img src="./dplay-banner-premium.webp" alt="" decoding="async"><span class="vip-plan-copy"><small>ACESSO AO GRUPO</small><strong>1 mês</strong><b>R$ 14,99</b></span><span class="vip-plus" aria-hidden="true">+</span></button><button class="vip-plan" type="button" onclick="abrirCheckout(null, vipPlanos.vip_dplay_3m)" aria-label="Grupo VIP DPlay, 3 meses por R$ 35,00"><img src="./dplay-banner-premium.webp" alt="" decoding="async"><span class="vip-plan-copy"><small>ACESSO AO GRUPO</small><strong>3 meses</strong><b>R$ 35,00</b></span><span class="vip-plus" aria-hidden="true">+</span></button></div></section><section class="combo-showcase" id="combos" aria-labelledby="shop-combo-title">
@@ -95,6 +95,17 @@ function rankTitleMatches(items, query, titleOf) {
  const withoutArticle=value=>value.replace(/^(?:a|o|as|os|um|uma) /,'');
  const term=normalize(String(query).slice(0,150));
  if(!term)return [];
+ // Reuse normalized catalog titles and the most recent search for both
+ // suggestions and the results grid. Rebuild when the catalog array changes.
+ const cache=rankTitleMatches.cache||(rankTitleMatches.cache=new WeakMap());
+ let entry=cache.get(items);
+ if(!entry){
+  entry={titles:items.map(item=>{const title=normalize(titleOf(item));return {title,plain:withoutArticle(title),tokens:title.split(' ')};}),term:null,results:null};
+  cache.set(items,entry);
+ }
+ if(entry.term===term)return entry.results;
+ const short=term.length<=2&&!term.includes(' ');
+ const plainTerm=withoutArticle(term);
  const stop=new Set(['a','o','as','os','de','da','do','das','dos','e','um','uma','no','na']);
  const words=term.split(' ').filter(word=>!stop.has(word));
  const close=(a,b)=>{
@@ -108,20 +119,23 @@ function rankTitleMatches(items, query, titleOf) {
   }
   return previous[b.length]<=1;
  };
- return items.map((item,index)=>{
-  const title=normalize(titleOf(item)),plain=withoutArticle(title),plainTerm=withoutArticle(term);
+ const results=items.map((item,index)=>{
+  const {title,plain,tokens}=entry.titles[index];
   let score=0,kind='direct';
   if(title===term||plain===plainTerm)score=1000;
   else if(title.startsWith(term)||plain.startsWith(plainTerm))score=900;
+  else if(short){if(tokens.some(token=>token.startsWith(term)))score=700;}
   else if(title.includes(term))score=800;
   else if(words.length){
-   const tokens=title.split(' '),hits=words.filter(word=>tokens.some(token=>token.startsWith(word))).length;
+   const hits=words.filter(word=>tokens.some(token=>token.startsWith(word))).length;
    if(hits===words.length)score=700;
    else if(hits>=Math.max(1,Math.ceil(words.length*.6))){score=300+hits;kind='similar';}
    else if(words.length===1&&tokens.some(token=>close(words[0],token))){score=200;kind='similar';}
   }
   return {item,index,score,kind};
  }).filter(result=>result.score>0).sort((a,b)=>b.score-a.score||a.index-b.index);
+ entry.term=term;entry.results=results;
+ return results;
 }
 
 function showTitleSuggestions({input,panel,items,titleOf,coverOf,onSelect,hrefOf,onMore}){
@@ -445,7 +459,7 @@ function createShopBrowser(options) {
   function collection(item) {
     const field = [item.category, item.categoria, item.genre, item.genero, item.genres, item.categorias]
       .flat().find(value => typeof value === 'string' && value.trim() && value.length < 60);
-    if (field && /^(?:lgbt[qiapn]*\+?)$/i.test(field.trim())) return 'LGBT';
+    if (field && /^(?:bl|gl|lgbt[qiapn]*\+?)$/i.test(field.trim())) return 'LGBT+';
     if (field && /^hot$/i.test(field.trim())) return 'HOT';
     if (field) return field==='A classificar'?'Mais histórias':field.trim();
     const title = fold(options.title(item));
@@ -561,7 +575,7 @@ function createShopBrowser(options) {
     });
     function appendBatch() {
       more.remove();
-      const batch = group.items.slice(shown,shown+12);
+      const batch = group.items.slice(shown,shown+(shown===0?8:12));
       const fragment = document.createDocumentFragment();
       for (const item of batch) fragment.append(card(item,seenArtwork));
       strip.append(fragment); shown += batch.length;
@@ -586,20 +600,16 @@ function createShopBrowser(options) {
       const key = collection(item);
       if (!grouped.has(key)) grouped.set(key,[]);
       grouped.get(key).push(item);
-      if (['BL','GL'].includes(key.toUpperCase())) {
-        if (!grouped.has('LGBT')) grouped.set('LGBT',[]);
-        grouped.get('LGBT').push(item);
-      }
       if (key !== 'Dublados' && /\bdublad/.test(fold(options.title(item)))) {
         if (!grouped.has('Dublados')) grouped.set('Dublados', []);
         grouped.get('Dublados').push(item);
       }
     }
-    if (items.length) for (const name of ['HOT','LGBT']) {
+    if (items.length) for (const name of ['HOT','LGBT+']) {
       if (!grouped.has(name)) grouped.set(name,[]);
     }
     const collections = [...grouped].sort(([a,x],[b,y]) => Number(!x.length)-Number(!y.length) || Number(a==='Mais histórias')-Number(b==='Mais histórias') || a.localeCompare(b,'pt-BR'));
-    groups = collections.map(([name,items],i) => ({name,items,anchor:'categoria-'+(['HOT','LGBT'].includes(name)?name.toLowerCase():i+1)}));
+    groups = collections.map(([name,items],i) => ({name,items,anchor:'categoria-'+(name==='HOT'?'hot':name==='LGBT+'?'lgbt':i+1)}));
     const fragment = document.createDocumentFragment();
     for (const group of groups) fragment.append(rail(group));
     shelfArea.replaceChildren(fragment); syncCart();
@@ -681,12 +691,12 @@ function proximaPagina(){
  grade.append(fragment);maisSeries.hidden=quantidadeGrade>=resultadosGrade.length;
 }
 maisSeries.addEventListener('click',proximaPagina);
-function filtrarSeries(){
+function filtrarSeries(atualizarSugestoes=true){
  const busca=normalizarBusca(pesquisaSeries.value);
  shopBrowser.update(searchableSeries, !busca && !onlySaved && !catalogoReferencia);
  document.getElementById('neon-shelf').hidden=!!busca||onlySaved||catalogoEstado!=='ready'||catalogoReferencia||!searchableSeries.length;
  limparPesquisa.hidden=!pesquisaSeries.value;
- previewSeries();
+ if(atualizarSugestoes)previewSeries();
  if(catalogoEstado!=='ready'){maisSeries.hidden=true;resultadoPesquisa.textContent='';nenhumaSerie.hidden=true;return;}
  const lista=busca?rankTitleMatches(searchableSeries,pesquisaSeries.value,item=>item.titulo).map(r=>r.item):searchableSeries;
  resultadosGrade=onlySaved?lista.filter(item=>savedIds.has(String(item.id))):lista;
@@ -696,7 +706,14 @@ function filtrarSeries(){
  nenhumaSerie.hidden=!((busca||onlySaved)&&encontrados===0);
 }
 function limparBusca(){pesquisaSeries.value='';filtrarSeries();pesquisaSeries.focus();}
-pesquisaSeries.addEventListener('input',filtrarSeries);
+let quadroBusca=null;
+pesquisaSeries.addEventListener('focus',previewSeries);
+pesquisaSeries.addEventListener('input',()=>{
+ previewSeries();limparPesquisa.hidden=!pesquisaSeries.value;
+ if(typeof requestAnimationFrame!=='function'){filtrarSeries(false);return;}
+ if(quadroBusca!==null)return;
+ quadroBusca=requestAnimationFrame(()=>{quadroBusca=null;filtrarSeries(false);});
+});
 limparPesquisa.addEventListener('click',limparBusca);
 document.getElementById('limpar-busca-vazia').addEventListener('click',limparBusca);
 
