@@ -139,7 +139,10 @@ jobs:
                           cover = ticket.find_element(By.CSS_SELECTOR,'.ticket-cover')
                           assert 1.40 < cover.size['height']/cover.size['width'] < 1.60, brand
                           wait.until(lambda _: browser.execute_script('return arguments[0].complete && arguments[0].naturalWidth > 0',cover.find_element(By.TAG_NAME,'img')))
-                          ticket.find_element(By.CSS_SELECTOR,'.ticket-plus').click()
+                          add_combo = ticket.find_element(By.CSS_SELECTOR,'.ticket-plus')
+                          browser.execute_script("arguments[0].scrollIntoView({block:'center',behavior:'instant'})", add_combo)
+                          wait.until(lambda _: browser.execute_script("const b=arguments[0],r=b.getBoundingClientRect(); return b.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))",add_combo))
+                          add_combo.click()
                           target = (f'#pacote-combo_{units}_{price}' if brand == 'DPlay' else f'#combo-{units}')
                           assert browser.current_url.endswith(target), browser.current_url
                           pack = wait.until(lambda _: browser.find_element(By.CSS_SELECTOR,target))
