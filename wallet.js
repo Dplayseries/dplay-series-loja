@@ -111,7 +111,24 @@
    savePurchase({...receipt,titulo:$('selected-title').textContent});$('selected-access').href=link(receipt);$('selected-access').hidden=false;$('spend').hidden=true;state('✓ Série liberada. Bom play!');await refresh();
   }catch(e){state(e.message)}finally{busy=false;$('spend').disabled=balance<1}
  });
+ async function activateManualLink(){
+  const token=new URLSearchParams(location.hash.slice(1)).get('ativar');
+  if(!token)return true;
+  if(!/^[A-Za-z0-9_-]{43}$/.test(token)){state('Link de ativação inválido.');return false;}
+  if(code){state('Este navegador já possui uma carteira. Abra o link em outro navegador para preservar suas compras.');return false;}
+  try{
+   state('Ativando seus créditos…');
+   const data=await api('/carteira/ativar',{method:'POST',body:JSON.stringify({token})});
+   if(!/^[A-Za-z0-9_-]{43}$/.test(data.codigo||''))throw Error('Não foi possível ativar a carteira.');
+   code=data.codigo;
+   const saved=store.set('dplay_wallet_v1',code);
+   history.replaceState(null,'',location.pathname+location.search);
+   if(!saved){$('recovery-code').value=code;$('recovery-code').closest('details').open=true;}
+   return true;
+  }catch(e){state(e.message);return false;}
+ }
  async function start(){
+  if(!await activateManualLink())return;
   try{
    const data=await api('/carteira/pacotes');
    for(const pack of data.pacotes){const card=document.createElement('article');card.className='combo-card';card.id='pacote-'+pack.codigo;const badge=document.createElement('span');badge.className='eyebrow';badge.textContent='COMBO DPLAY';const title=document.createElement('h3');title.textContent=pack.creditos+(pack.creditos===1?' série':' séries');const price=document.createElement('strong');price.textContent=money(pack.valor_centavos);const text=document.createElement('p');text.textContent=pack.creditos+' crédito(s) para escolher quando quiser.';const button=document.createElement('button');button.className='buy';button.type='button';button.textContent='Comprar '+pack.creditos+' séries';button.addEventListener('click',()=>topup(pack));card.append(badge,title,price,text,button);$('packs').append(card)}
