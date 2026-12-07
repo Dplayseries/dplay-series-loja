@@ -112,7 +112,7 @@
   }catch(e){state(e.message)}finally{busy=false;$('spend').disabled=balance<1}
  });
  async function activateManualLink(){
-  const token=new URLSearchParams(location.hash.slice(1)).get('ativar');
+  const token=new URLSearchParams((location.hash||'').slice(1)).get('ativar');
   if(!token)return true;
   if(!/^[A-Za-z0-9_-]{43}$/.test(token)){state('Link de ativação inválido.');return false;}
   if(code){state('Este navegador já possui uma carteira. Abra o link em outro navegador para preservar suas compras.');return false;}
