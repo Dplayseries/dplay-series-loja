@@ -62,7 +62,9 @@ jobs:
                   assert d and n and all(row.get('genero') for row in d) and all(row.get('genre') for row in n)
                   with urllib.request.urlopen(base+'/dplay-api/painel/',timeout=10) as r:
                       panel=r.read().decode()
-                      assert all('id="'+key+'"' in panel for key in ('genero','tab-generos','tab-loja','legenda','capa-loja','salvar-loja'))
+                      assert all('id="'+key+'"' in panel for key in ('genero','tab-generos','tab-loja','legenda','capa-loja','salvar-loja','video-serie','fila-envios'))
+                  with urllib.request.urlopen(urllib.request.Request(base+'/painel/envios/pronto', method='HEAD'),timeout=15) as pub:
+                      assert pub.status==204, 'Aguardando o publicador de canais do painel'
                   spec=get('/openapi.json')
                   assert '/vip/open' in spec['paths'] and '/vip/watch' in spec['paths']
                   assert get('/vip/readiness')['can_read_video'], 'Aguardando leitura do vídeo privado'
@@ -169,8 +171,7 @@ jobs:
                       assert one('#shop-cart-count').get_attribute('hidden'), brand
                       one('#shop-dialog-close').click()
                       one('#shop-categories').click()
-                      for slug in ('hot','lgbt'):
-                          name=slug.upper()
+                      for slug, name in [('hot','HOT'),('lgbt','LGBT+')]:
                           assert one('#shop-dialog-body a[href$="categoria-'+slug+'"]').text.startswith(name), (brand,name)
                           assert one('#categoria-'+slug+' h2').get_attribute('textContent')==name
                           print(brand,width,name,one('#categoria-'+slug+' .shop-count').get_attribute('textContent'),flush=True)
