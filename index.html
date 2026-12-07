@@ -300,7 +300,7 @@ async function atualizarTopSemana(series){
   if(!response.ok)throw new Error('Ranking indisponível');
   const ranking=await response.json();
   if(!Array.isArray(ranking.series))throw new Error('Ranking inválido');
-  const porId=new Map(searchableSeries.map(serie=>[String(serie.id),serie]));
+  const porId=new Map(searchableSeries.filter(serie=>!isFruitNovel(serie)).map(serie=>[String(serie.id),serie]));
   const seen=new Set();
   const populares=ranking.series.filter(row=>row&&Number.isSafeInteger(row.vendas)&&row.vendas>0&&porId.has(String(row.id))).sort((a,b)=>b.vendas-a.vendas||String(a.id).localeCompare(String(b.id))).filter(row=>{const id=String(row.id);if(seen.has(id))return false;seen.add(id);return true;}).slice(0,5).map(row=>porId.get(String(row.id)));
   if(catalogoEstado!=='ready'||catalogoReferencia)return;
@@ -431,6 +431,9 @@ const pesquisaSeries=document.getElementById('pesquisar-series');
 const limparPesquisa=document.getElementById('limpar-pesquisa');
 const resultadoPesquisa=document.getElementById('resultado-pesquisa');
 const nenhumaSerie=document.getElementById('nenhuma-serie');
+function isFruitNovel(item) {
+  return [item.category,item.categoria,item.genre,item.genero,item.genres,item.categorias].flat().some(v=>typeof v==='string' && v.trim().toLowerCase()==='novela de frutas');
+}
 function createShopBrowser(options) {
   const byId = id => document.getElementById(id);
   const shelfArea = byId('shop-rows');
@@ -463,6 +466,7 @@ function createShopBrowser(options) {
     ['Suspense', /\b(misterio|assassin|suspense|detetive|crime)/]
   ];
   function collection(item) {
+    if (isFruitNovel(item)) return 'Novela de frutas';
     const field = [item.category, item.categoria, item.genre, item.genero, item.genres, item.categorias]
       .flat().find(value => typeof value === 'string' && value.trim() && value.length < 60);
     if (field && /^(?:bl|gl|lgbt[qiapn]*\+?)$/i.test(field.trim())) return 'LGBT+';
@@ -609,16 +613,16 @@ function createShopBrowser(options) {
       const key = collection(item);
       if (!grouped.has(key)) grouped.set(key,[]);
       grouped.get(key).push(item);
-      if (key !== 'Dublados' && /\bdublad/.test(fold(options.title(item)))) {
+      if (key !== 'Novela de frutas' && key !== 'Dublados' && /\bdublad/.test(fold(options.title(item)))) {
         if (!grouped.has('Dublados')) grouped.set('Dublados', []);
         grouped.get('Dublados').push(item);
       }
     }
-    if (items.length) for (const name of ['HOT','LGBT+']) {
+    if (items.length) for (const name of ['HOT','LGBT+','Novela de frutas']) {
       if (!grouped.has(name)) grouped.set(name,[]);
     }
     const collections = [...grouped].sort(([a,x],[b,y]) => Number(!x.length)-Number(!y.length) || Number(a==='Mais histórias')-Number(b==='Mais histórias') || a.localeCompare(b,'pt-BR'));
-    groups = collections.map(([name,items],i) => ({name,items,anchor:'categoria-'+(name==='HOT'?'hot':name==='LGBT+'?'lgbt':i+1)}));
+    groups = collections.map(([name,items],i) => ({name,items,anchor:'categoria-'+(name==='HOT'?'hot':name==='LGBT+'?'lgbt':name==='Novela de frutas'?'novela-de-frutas':i+1)}));
     const fragment = document.createDocumentFragment();
     for (const group of groups) fragment.append(rail(group));
     shelfArea.replaceChildren(fragment); syncCart();
@@ -686,7 +690,7 @@ function renderNeonShelf(series){
 }
 document.getElementById('neon-all').addEventListener('click',()=>{pesquisaSeries.value='';selectFavorites(false);});
 document.getElementById('neon-saved').addEventListener('click',()=>{pesquisaSeries.value='';selectFavorites(!onlySaved);});
-document.getElementById('neon-discover').addEventListener('click',()=>{if(searchableSeries.length&&!catalogoReferencia)abrirCheckout(searchableSeries[Math.floor(Math.random()*searchableSeries.length)]);});
+document.getElementById('neon-discover').addEventListener('click',()=>{const main=searchableSeries.filter(item=>!isFruitNovel(item));if(main.length&&!catalogoReferencia)abrirCheckout(main[Math.floor(Math.random()*main.length)]);});
 const searchPreview=document.getElementById('title-suggestions');
 wireTitleSuggestions(pesquisaSeries,searchPreview);
 function previewSeries(){showTitleSuggestions({input:pesquisaSeries,panel:searchPreview,items:searchableSeries,titleOf:item=>item.titulo,coverOf:item=>capaSerie(item),onSelect:item=>{searchPreview.hidden=true;abrirCheckout(item);},onMore:()=>document.getElementById('destaques').scrollIntoView({behavior:'smooth',block:'start'})});}
@@ -707,7 +711,7 @@ function filtrarSeries(atualizarSugestoes=true){
  limparPesquisa.hidden=!pesquisaSeries.value;
  if(atualizarSugestoes)previewSeries();
  if(catalogoEstado!=='ready'){maisSeries.hidden=true;resultadoPesquisa.textContent='';nenhumaSerie.hidden=true;return;}
- const lista=busca?rankTitleMatches(searchableSeries,pesquisaSeries.value,item=>item.titulo).map(r=>r.item):searchableSeries;
+ const lista=busca?rankTitleMatches(searchableSeries,pesquisaSeries.value,item=>item.titulo).map(r=>r.item):(onlySaved?searchableSeries:searchableSeries.filter(item=>!isFruitNovel(item)));
  resultadosGrade=onlySaved?lista.filter(item=>savedIds.has(String(item.id))):lista;
  quantidadeGrade=0;document.getElementById('catalogo-grade').replaceChildren();proximaPagina();
  const encontrados=resultadosGrade.length;
