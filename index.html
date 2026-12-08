@@ -2,6 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="application-version" content="20261208-catalogo">
 <meta name="theme-color" content="#100d1b"><meta name="referrer" content="no-referrer"><meta name="description" content="Seu próximo capítulo começa na DPlay. Explore as séries, compre pelo Pix e encontre seu acesso na nuvem ou no Telegram.">
 <link rel="icon" type="image/png" href="./dplay-identidade.png"><link rel="apple-touch-icon" href="./dplay-identidade.png">
 <meta property="og:site_name" content="DPlay"><meta property="og:title" content="DPlay · Loja de séries">
@@ -339,7 +340,10 @@ async function gerarPix(){
  confirmar.hidden=true;pix.hidden=false;
  document.getElementById('pix-conteudo').hidden=true;
  document.getElementById('pix-codigo').value='';
- const linkAnterior=document.getElementById('resgatar-serie');if(linkAnterior)linkAnterior.hidden=true;
+ for(const id of ['resgatar-serie','acesso-nuvem','lembrete-telegram']){
+  const link=document.getElementById(id);if(link)link.hidden=true;
+ }
+ acompanharLink.hidden=true;copiarAcesso.hidden=true;copiarAcesso.textContent='Copiar link da minha compra';
  statusEl.textContent='Preparando seu pedido...';
  try{
   const checkoutData=selectedVip?{produto:selectedVip.codigo}:(selectedSeries?{serie_id:selectedSeries.id}:{});
@@ -350,7 +354,7 @@ async function gerarPix(){
    if(signedTelegramData)checkoutData.init_data=signedTelegramData;
    const response=await fetch(API+'/publico/pedido',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(checkoutData)});
    const order=await response.json();
-   if(!response.ok)throw Error(order.detail||'Não foi possível criar seu pedido.');
+   if(!response.ok||!order?.pedido_id||!order.resgate)throw Error('Não foi possível criar seu pedido.');
    guardarPedido(order,selectedVip?'Grupo VIP DPlay · '+selectedVip.periodo:String(selectedSeries?.titulo||'Minha série'));
    if(!stillSelected())return;
    pedidoAtual={...order,produto_local:produto};
@@ -364,7 +368,7 @@ async function gerarPix(){
   const response=await fetch(API+'/publico/pix',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({pedido_id:order.pedido_id,resgate:order.resgate})});
   const payment=await response.json();
   if(!stillSelected())return;
-  if(!response.ok)throw Error(payment.detail||'Pix indisponível agora.');
+  if(!response.ok||typeof payment?.pix_copia_cola!=='string'||!payment.pix_copia_cola.trim())throw Error('Pix indisponível agora.');
   document.getElementById('pix-codigo').value=payment.pix_copia_cola;
   const qr=document.getElementById('pix-qr');
   if(payment.pix_qr_code_base64){qr.src='data:image/png;base64,'+payment.pix_qr_code_base64;qr.hidden=false;}else{qr.hidden=true;}
@@ -373,12 +377,13 @@ async function gerarPix(){
   lembrete.hidden=false;
   document.getElementById('pix-conteudo').hidden=false;
   statusEl.textContent='Pix pronto. Depois de pagar, toque em “Acompanhar minha compra”.';
-  acompanharPedido();
  }catch{
   if(!stillSelected())return;
   statusEl.textContent='Não conseguimos preparar o Pix agora. Seu pedido está salvo, se já foi criado. Toque abaixo para tentar novamente.';
   tentarPix.hidden=false;
- }finally{btnPix.disabled=false;}
+  return;
+ }finally{if(pollGeneration===selectedGeneration)btnPix.disabled=false;}
+ if(stillSelected())acompanharPedido();
 }
 btnPix.addEventListener('click',gerarPix);
 tentarPix.addEventListener('click',gerarPix);
@@ -754,6 +759,16 @@ function criarCardSerie(serie){
  return card;
 }
 
+function seriesDoCatalogo(items){
+  const ids=new Set();
+  return items.filter(serie=>{
+   if(!serie||typeof serie.titulo!=='string'||!serie.titulo.trim()||!serie.id)return false;
+   const id=String(serie.id).toLowerCase();
+   if(ids.has(id))return false;
+   ids.add(id);return true;
+  });
+}
+
 // Uma consulta de catálogo atende a vitrine e o ranking; nunca cria pedido.
 async function carregarCatalogoDplay(recebido=null){
  if(catalogoEstado==='requesting')return;
@@ -788,13 +803,7 @@ async function carregarCatalogoDplay(recebido=null){
   }
   document.getElementById('catalogo-referencia').hidden=!catalogoReferencia;
   document.getElementById('combos').hidden=catalogoReferencia;document.getElementById('grupo-vip').hidden=catalogoReferencia;
-  const ids=new Set();
-  const series=data.series.filter(serie=>{
-   if(!serie||typeof serie.titulo!=='string'||!serie.titulo.trim()||!serie.id)return false;
-   const id=String(serie.id).toLowerCase();
-   if(ids.has(id))return false;
-   ids.add(id);return true;
-  });
+  const series=seriesDoCatalogo(data.series);
   searchableSeries=series;renderNeonShelf([]);document.getElementById('neon-ranking-status').textContent='Carregando os títulos mais vendidos…';document.getElementById('neon-discover').disabled=!series.length||catalogoReferencia;
   grade.replaceChildren();
   total.textContent=series.length.toLocaleString('pt-BR')+' '+(catalogoReferencia?'títulos de referência':(series.length===1?'série disponível':'séries disponíveis'));
@@ -830,8 +839,8 @@ async function refreshLiveCatalog(){
   if(!response.ok)return;
   const data=await response.json();
   if(!Array.isArray(data.series))return;
-  const signature=items=>JSON.stringify(items.map(s=>[String(s.id),s.titulo,s.genero,s.legenda,s.preco_centavos,s.capa_url]));
-  if(catalogoReferencia||signature(data.series)!==signature(searchableSeries)||catalogoEstado!=='ready')await carregarCatalogoDplay(data);
+  const series=seriesDoCatalogo(data.series);
+  if(catalogoReferencia||!['ready','empty'].includes(catalogoEstado)||JSON.stringify(series)!==JSON.stringify(searchableSeries))await carregarCatalogoDplay(data);
  }catch{}finally{clearTimeout(timeout);refreshingCatalog=false;}
 }
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){refreshLiveCatalog();if(catalogoEstado==='ready'&&!catalogoReferencia)atualizarTopSemana(searchableSeries);}});
