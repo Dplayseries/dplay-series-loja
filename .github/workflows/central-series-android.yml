@@ -20,13 +20,18 @@ jobs:
           java-version: '17'
       - name: Build and verify signed APK
         run: bash android-central/build.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Central-Series-1.2
+          path: android-central/dist/Central-Series.apk
+          if-no-files-found: error
       - name: Publish APK
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          tag=central-series-android-v1.1
+          tag=central-series-android-v1.2
           if gh release view "$tag" >/dev/null 2>&1; then
             echo "Version already published; refusing to replace its signing identity."
             exit 1
           fi
-          gh release create "$tag" android-central/dist/Central-Series.apk android-central/dist/Central-Series.apk.sha256 --target "$GITHUB_SHA" --title "Central Séries Android 1.1" --notes "Aplicativo Android para acessar o painel privado DPlay + NoxPlay. Corrige a seleção de vídeos MP4 no painel. Requer senha e conexão à internet. A versão anterior pode precisar ser desinstalada se a assinatura for diferente. Instale somente de uma fonte confiável."
+          gh release create "$tag" android-central/dist/Central-Series.apk android-central/dist/Central-Series.apk.sha256 --target "$GITHUB_SHA" --title "Central Séries Android 1.2" --notes "Corrige a abertura dos créditos manuais da DPlay e da NoxPlay, inclusive pelos cartões antigos do painel. Se o Android indicar conflito de assinatura, desinstale a Central Séries antiga e instale esta versão."

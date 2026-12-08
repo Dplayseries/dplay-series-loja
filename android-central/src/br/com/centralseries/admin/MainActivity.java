@@ -12,18 +12,11 @@ import android.webkit.*;
 import android.widget.*;
 
 public final class MainActivity extends Activity {
-    private static final String HOST = "177-153-53-229.sslip.io";
-    private static final String PANEL = "https://" + HOST + "/painel/";
+    private static final String PANEL = PanelNavigation.HOME;
     private static final int CHOOSE_FILE = 41;
     private WebView web;
     private ValueCallback<Uri[]> chooser;
     private ProgressBar progress;
-    private static boolean isPanel(Uri u) {
-        String path = u.getPath();
-        return "https".equals(u.getScheme()) && HOST.equalsIgnoreCase(u.getHost()) &&
-            (u.getPort() == -1 || u.getPort() == 443) && u.getUserInfo() == null &&
-            path != null && (path.equals("/painel") || path.equals("/painel/"));
-    }
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
         getWindow().setStatusBarColor(Color.rgb(20,19,30));
@@ -50,7 +43,10 @@ public final class MainActivity extends Activity {
         CookieManager.getInstance().setAcceptThirdPartyCookies(web,false);
         web.setWebViewClient(new WebViewClient(){
             @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest req) {
-                return req.isForMainFrame() && !isPanel(req.getUrl());
+                return req.isForMainFrame() && !PanelNavigation.allows(req.getUrl().toString());
+            }
+            @Override public boolean shouldOverrideUrlLoading(WebView view, String url) {
+                return !PanelNavigation.allows(url);
             }
             @Override public void onReceivedError(WebView view, WebResourceRequest req, WebResourceError error){
                 if(req.isForMainFrame()) offline();

@@ -8,10 +8,12 @@ PLATFORM="$SDK/platforms/android-34/android.jar"
 if [[ ! -f "$PLATFORM" || ! -x "$BT/aapt2" ]]; then
   "$SDK/cmdline-tools/latest/bin/sdkmanager" "platforms;android-34" "build-tools;34.0.0"
 fi
-mkdir -p build/classes build/dex dist
+mkdir -p build/tests build/classes build/dex dist
+javac -d build/tests src/br/com/centralseries/admin/PanelNavigation.java test/PanelNavigationTest.java
+java -cp build/tests br.com.centralseries.admin.PanelNavigationTest
 "$BT/aapt2" compile --dir res -o build/resources.zip
 "$BT/aapt2" link -I "$PLATFORM" --manifest AndroidManifest.xml -o build/unsigned.apk build/resources.zip
-javac -source 8 -target 8 -bootclasspath "$PLATFORM" -d build/classes src/br/com/centralseries/admin/MainActivity.java
+javac -source 8 -target 8 -bootclasspath "$PLATFORM" -d build/classes src/br/com/centralseries/admin/*.java
 "$BT/d8" --release --lib "$PLATFORM" --min-api 23 --output build/dex $(find build/classes -name '*.class')
 (cd build/dex && zip -q ../unsigned.apk classes.dex)
 "$BT/zipalign" -f -p 4 build/unsigned.apk build/aligned.apk
