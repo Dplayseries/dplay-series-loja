@@ -127,11 +127,9 @@
    return true;
   }catch(e){state(e.message);return false;}
  }
- async function walletBrand(){
+ function walletBrand(visual){
   try{
-   const response=await fetch('/dplay-api/catalogo/loja/dplay',{cache:'no-store'});
-   if(!response.ok)return;
-   const {visual}=await response.json(),t=visual?.textos||{},logo=visual?.imagens?.logo;
+   const t=visual?.textos||{},logo=visual?.imagens?.logo;
    if(t.nome){
     document.querySelector('.brand>span').textContent=t.nome;
     document.querySelector('.wallet-balance span').textContent='MINHA CARTEIRA '+t.nome.toUpperCase();
@@ -142,12 +140,12 @@
   }catch{} // The wallet remains available even if the brand configuration is offline.
  }
  async function start(){
-  walletBrand();
   if(!await activateManualLink())return;
   try{
    const data=await api('/carteira/pacotes');
+   walletBrand(data.visual);
    if(!data.pacotes.length)$('packs').textContent='Não há combos à venda agora. Seu saldo continua disponível.';
-   for(const pack of data.pacotes){const card=document.createElement('article');card.className='combo-card';card.id='pacote-'+pack.codigo;const badge=document.createElement('span');badge.className='eyebrow';badge.textContent='COMBO DPLAY';const title=document.createElement('h3');title.textContent=pack.creditos+(pack.creditos===1?' série':' séries');const price=document.createElement('strong');price.textContent=money(pack.valor_centavos);const text=document.createElement('p');text.textContent=pack.creditos+' crédito(s) para escolher quando quiser.';const button=document.createElement('button');button.className='buy';button.type='button';button.textContent='Comprar '+pack.creditos+(pack.creditos===1?' série':' séries');button.addEventListener('click',()=>topup(pack));card.append(badge,title,price,text,button);$('packs').append(card)}
+   for(const pack of data.pacotes){const card=document.createElement('article');card.className='combo-card';card.id='pacote-'+pack.codigo;const badge=document.createElement('span');badge.className='eyebrow';badge.textContent='COMBO '+(data.visual?.textos?.nome||'DPlay').toUpperCase();const title=document.createElement('h3');title.textContent=pack.creditos+(pack.creditos===1?' série':' séries');const price=document.createElement('strong');price.textContent=money(pack.valor_centavos);const text=document.createElement('p');text.textContent=pack.creditos+' crédito(s) para escolher quando quiser.';const button=document.createElement('button');button.className='buy';button.type='button';button.textContent='Comprar '+pack.creditos+(pack.creditos===1?' série':' séries');button.addEventListener('click',()=>topup(pack));card.append(badge,title,price,text,button);$('packs').append(card)}
    $('packs').setAttribute('aria-busy','false');
    if (location.hash && location.hash.startsWith('#pacote-')) {
     const selected = document.getElementById(location.hash.slice(1));
