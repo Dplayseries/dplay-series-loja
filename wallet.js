@@ -79,7 +79,7 @@
   try{
    await ensureWallet();
    $('payment').hidden=false;$('pix-content').hidden=true;$('retry-pix').hidden=true;$('pix-status').textContent='Preparando seu Pix...';$('payment').scrollIntoView({behavior:'smooth',block:'start'});
-   if(!order||order.pacote!==pack.codigo||order.wallet!==code.slice(-12)){
+   if(!order||order.pacote!==pack.codigo||order.valor_centavos!==pack.valor_centavos||order.wallet!==code.slice(-12)){
     order={...await api('/carteira/recarga',{method:'POST',body:JSON.stringify({pacote:pack.codigo,valor_exibido:pack.valor_centavos})}),pacote:pack.codigo,wallet:code.slice(-12)};rememberOrder();
    }
    await generatePix();watch();
@@ -127,11 +127,27 @@
    return true;
   }catch(e){state(e.message);return false;}
  }
+ async function walletBrand(){
+  try{
+   const response=await fetch('/dplay-api/catalogo/loja/dplay',{cache:'no-store'});
+   if(!response.ok)return;
+   const {visual}=await response.json(),t=visual?.textos||{},logo=visual?.imagens?.logo;
+   if(t.nome){
+    document.querySelector('.brand>span').textContent=t.nome;
+    document.querySelector('.wallet-balance span').textContent='MINHA CARTEIRA '+t.nome.toUpperCase();
+    document.title='Minha carteira | '+t.nome;
+   }
+   if(t.suporte)document.querySelector('.state-support').href='https://t.me/'+t.suporte;
+   if(logo?.startsWith('/catalogo/arte-dplay/'))document.querySelector('.brand img').src='/dplay-api'+logo;
+  }catch{} // The wallet remains available even if the brand configuration is offline.
+ }
  async function start(){
+  walletBrand();
   if(!await activateManualLink())return;
   try{
    const data=await api('/carteira/pacotes');
-   for(const pack of data.pacotes){const card=document.createElement('article');card.className='combo-card';card.id='pacote-'+pack.codigo;const badge=document.createElement('span');badge.className='eyebrow';badge.textContent='COMBO DPLAY';const title=document.createElement('h3');title.textContent=pack.creditos+(pack.creditos===1?' série':' séries');const price=document.createElement('strong');price.textContent=money(pack.valor_centavos);const text=document.createElement('p');text.textContent=pack.creditos+' crédito(s) para escolher quando quiser.';const button=document.createElement('button');button.className='buy';button.type='button';button.textContent='Comprar '+pack.creditos+' séries';button.addEventListener('click',()=>topup(pack));card.append(badge,title,price,text,button);$('packs').append(card)}
+   if(!data.pacotes.length)$('packs').textContent='Não há combos à venda agora. Seu saldo continua disponível.';
+   for(const pack of data.pacotes){const card=document.createElement('article');card.className='combo-card';card.id='pacote-'+pack.codigo;const badge=document.createElement('span');badge.className='eyebrow';badge.textContent='COMBO DPLAY';const title=document.createElement('h3');title.textContent=pack.creditos+(pack.creditos===1?' série':' séries');const price=document.createElement('strong');price.textContent=money(pack.valor_centavos);const text=document.createElement('p');text.textContent=pack.creditos+' crédito(s) para escolher quando quiser.';const button=document.createElement('button');button.className='buy';button.type='button';button.textContent='Comprar '+pack.creditos+(pack.creditos===1?' série':' séries');button.addEventListener('click',()=>topup(pack));card.append(badge,title,price,text,button);$('packs').append(card)}
    $('packs').setAttribute('aria-busy','false');
    if (location.hash && location.hash.startsWith('#pacote-')) {
     const selected = document.getElementById(location.hash.slice(1));

@@ -16,7 +16,12 @@
 
 
 <link rel="stylesheet" href="./dplay.css?v=20261203-vip-genero-dock">
-</head>
+<style>
+#banner-promocional[hidden],#erro-vitrine[hidden],#combos[hidden],#grupo-vip[hidden]{display:none!important}
+.shop-brand strong,.ticket-brand{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+.shop-brand strong{max-width:min(34vw,240px)}
+#vip-title,#shop-combo-title,.#shop-rows h2,#catalogo-titulo,.shop-primary{overflow-wrap:anywhere}
+</style></head>
 <body class="dplay-neon shop-home">
 <a class="skip-link" href="#destaques">Pular para o catálogo</a>
 <header class="shop-header"><div class="shop-wrap shop-bar-inner">
@@ -26,7 +31,10 @@
 </div><div id="shop-search" class="shop-wrap shop-search" hidden><div class="search-topbar" id="busca-topo"><div class="search-topbar-inner"><label class="search-area" for="pesquisar-series"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-4-4"></path></svg><input id="pesquisar-series" type="search" placeholder="Digite o nome da série" autocomplete="off" enterkeyhint="search" aria-label="Pesquisar séries"><button id="limpar-pesquisa" class="search-clear" type="button" aria-label="Limpar pesquisa" hidden>×</button></label><section id="title-suggestions" class="search-preview" aria-label="Sugestões de séries" hidden></section></div></div></div></header>
 <main id="inicio"><h1 class="shop-sr">Loja DPlay Series</h1>
 <p id="catalogo-referencia" class="catalog-loading" role="status" hidden>Vitrine recuperada de uma cópia anterior. Consulte disponibilidade e preço no <a href="https://t.me/dplaysuporteoficial" target="_blank" rel="noopener noreferrer">atendimento pelo Telegram</a>. Compras automáticas temporariamente indisponíveis. Já pagou? Não gere outro Pix para o mesmo pedido.</p>
-<div id="banner-loja" class="shop-wrap" hidden><img id="imagem-vitrine" alt="Capa da loja" style="display:block;width:100%;height:auto;max-height:360px;object-fit:contain;border-radius:16px;margin:12px 0"></div><div class="shop-wrap" id="shop-deals"><section class="vip-showcase" id="grupo-vip" aria-labelledby="vip-title"><h2 id="vip-title"><span aria-hidden="true">♛</span> Grupo VIP DPlay</h2><div class="vip-plans"><button class="vip-plan" type="button" onclick="abrirCheckout(null, vipPlanos.vip_dplay_1m)" aria-label="Grupo VIP DPlay, 1 mês por R$ 14,99"><img src="./dplay-banner-premium.webp" alt="" decoding="async"><span class="vip-plan-copy"><small>ACESSO AO GRUPO</small><strong>1 mês</strong><b>R$ 14,99</b></span><span class="vip-plus" aria-hidden="true">+</span></button><button class="vip-plan" type="button" onclick="abrirCheckout(null, vipPlanos.vip_dplay_3m)" aria-label="Grupo VIP DPlay, 3 meses por R$ 35,00"><img src="./dplay-banner-premium.webp" alt="" decoding="async"><span class="vip-plan-copy"><small>ACESSO AO GRUPO</small><strong>3 meses</strong><b>R$ 35,00</b></span><span class="vip-plus" aria-hidden="true">+</span></button></div></section><section class="combo-showcase" id="combos" aria-labelledby="shop-combo-title">
+<div class="shop-wrap"><p hidden id="aviso-loja" style="padding:12px 16px;background:#322045;color:white;border-radius:12px;overflow-wrap:anywhere"></p></div>
+<div id="banner-loja" class="shop-wrap" hidden><img id="imagem-vitrine" alt="Capa da loja" style="display:block;width:100%;height:auto;max-height:360px;object-fit:contain;border-radius:16px;margin:12px 0"></div><div id="banner-promocional" class="shop-wrap" hidden><img alt="Banner promocional" style="display:block;width:100%;max-height:360px;object-fit:contain;border-radius:16px;margin:12px 0"></div>
+<div id="erro-vitrine" class="shop-wrap" hidden>Ofertas indisponíveis. <button id="rever-vitrine" type="button" class="shop-primary">Tentar novamente</button></div>
+<div class="shop-wrap" id="shop-deals"><section class="vip-showcase" id="grupo-vip" hidden aria-labelledby="vip-title"><h2 id="vip-title"><span aria-hidden="true">♛</span> Grupo VIP DPlay</h2><div class="vip-plans"><button class="vip-plan" type="button" aria-label="Grupo VIP DPlay, 1 mês por R$ 14,99"><img src="./dplay-banner-premium.webp" alt="" decoding="async"><span class="vip-plan-copy"><small>ACESSO AO GRUPO</small><strong>1 mês</strong><b>R$ 14,99</b></span><span class="vip-plus" aria-hidden="true">+</span></button><button class="vip-plan" type="button" aria-label="Grupo VIP DPlay, 3 meses por R$ 35,00"><img src="./dplay-banner-premium.webp" alt="" decoding="async"><span class="vip-plan-copy"><small>ACESSO AO GRUPO</small><strong>3 meses</strong><b>R$ 35,00</b></span><span class="vip-plus" aria-hidden="true">+</span></button></div></section><section class="combo-showcase" id="combos" hidden aria-labelledby="shop-combo-title">
   <div class="combo-showcase-head"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M7 3h10v4c0 4-2 7-5 7s-5-3-5-7V3Zm10 2h4v2c0 3-2 5-5 5M7 5H3v2c0 3 2 5 5 5m4 2v4m-4 3h8m-7-3h6"/></svg><h2 id="shop-combo-title">Combos em destaque</h2><a href="./carteira.html">Minha carteira</a></div>
   <div class="combo-posters" aria-label="Combos DPlay">
     <a class="combo-ticket ticket-1" href="./carteira.html#pacote-combo_5_10" aria-label="Combo de 5 séries por R$ 10,00">
@@ -86,7 +94,7 @@
 <button id="shop-cart" type="button"><svg class="shop-glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 3h3l3 12h11l3-9H6 M10 20a1 1 0 1 1-2 0 1 1 0 1 1 2 0 M19 20a1 1 0 1 1-2 0 1 1 0 1 1 2 0"/></svg>Carrinho<small id="shop-cart-count" hidden>0</small></button>
 <a href="./streaming.html"><svg class="shop-glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14v16H5z M9 3h6v4H9z M9 12h6 M9 16h5"/></svg>Meus acessos</a><a href="https://t.me/dplaysuporteoficial" target="_blank" rel="noopener noreferrer"><svg class="shop-glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 14v-3a8 8 0 0 1 16 0v5 M3 12h4v7H3z M17 12h4v7h-4z M19 19c0 2-2 3-6 3"/></svg>Suporte</a></nav>
 <dialog id="shop-dialog" class="shop-dialog" aria-labelledby="shop-dialog-title"><div class="shop-dialog-head"><h2 id="shop-dialog-title"></h2><button id="shop-dialog-close" class="shop-dialog-close" type="button" aria-label="Fechar">×</button></div><div id="shop-dialog-body"></div></dialog><span id="shop-feedback" class="shop-sr" role="status"></span>
-<footer class="footer"><div><strong>DPlay Series</strong><br>Histórias para acompanhar o seu momento.</div><div>Precisou de uma mão? <a href="https://t.me/dplaysuporteoficial" target="_blank" rel="noopener noreferrer">Fale com a gente ↗</a><br>© DPlay Series · Entretenimento digital</div></footer>
+<footer class="footer"><div><strong>DPlay Series</strong><br><span id="mensagem-rodape">Histórias para acompanhar o seu momento.</span></div><div>Precisou de uma mão? <a href="https://t.me/dplaysuporteoficial" target="_blank" rel="noopener noreferrer">Fale com a gente ↗</a><br>© DPlay Series · Entretenimento digital</div></footer>
 <div id="modal" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="modal-title"><div class="dialog checkout-dialog">
 <button id="fechar" class="xclose" type="button" aria-label="Fechar">×</button>
 <div id="etapa-confirmar"><span class="eyebrow">✦ Checkout DPlay</span><h2 id="modal-title">Confirmar pedido</h2><div class="order-summary"><img src="" alt="Capa da série selecionada"><div><strong>Série selecionada</strong><small>Série completa · Acesso digital</small><b>R$ 4,00</b></div></div><div class="total"><span>Total a pagar</span><strong>R$ 4,00</strong></div><button id="gerar-pix" class="buy" type="button">◆ GERAR PIX — R$ 4,00</button><a id="usar-creditos" class="secondary-button" href="./carteira.html">Comprar com 1 crédito da carteira</a><p class="fineprint">Depois de pagar, toque em “Acompanhar minha compra” para saber como assistir.</p></div>
@@ -185,36 +193,127 @@ const confirmar=document.getElementById('etapa-confirmar');
 const pix=document.getElementById('etapa-pix');
 let catalogoReferencia=false;
 let serieSelecionada=null;
-const vipPlanos={
-  vip_dplay_1m:{codigo:'vip_dplay_1m',periodo:'1 mês',preco:'R$ 14,99'},
-  vip_dplay_3m:{codigo:'vip_dplay_3m',periodo:'3 meses',preco:'R$ 35,00'}
-};
-async function carregarVitrine(){
- try{
-  const r=await fetch('/dplay-api/catalogo/loja/dplay',{cache:'no-store'});if(!r.ok)return;
-  const data=await r.json();if(data.loja!=='dplay')return;
-  const cards=[...document.querySelectorAll('#grupo-vip .vip-plan, .combo-posters .combo-ticket')];
-  const skus=['vip1m','vip3m','combo5','combo7'];
-  cards.forEach((card,i)=>{
-   const cents=data.precos[skus[i]];if(!Number.isInteger(cents))return;
-   const money=(cents/100).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
-   card.querySelector('.vip-plan-copy b,.ticket-price').textContent=money;
-   const title=card.querySelector('.vip-plan-copy strong,.ticket-caption strong').textContent;
-   card.setAttribute('aria-label',(card.classList.contains('vip-plan')?'VIP ':'Combo ')+title+' por '+money);
-   if(i<2){const plano=vipPlanos[i===0?'vip_dplay_1m':'vip_dplay_3m'];plano.preco=money;plano.centavos=cents}
-  });
-  const banner=document.getElementById('banner-loja');
-  if(data.capa_url){const img=document.getElementById('imagem-vitrine');img.onload=()=>banner.hidden=false;img.onerror=()=>banner.hidden=true;img.src='/dplay-api'+data.capa_url}else banner.hidden=true;
- }catch{}
+const vipTemplate=document.querySelector('.vip-plans .vip-plan').cloneNode(true);
+const comboTemplate=document.querySelector('.combo-posters .combo-ticket').cloneNode(true);
+const supportLinks=[...document.querySelectorAll('a[href="https://t.me/dplaysuporteoficial"]')];
+const originalText=new Map();
+let currentVisual={},activeOffers=[],storeVersion=-1,storeRequest=0;
+const textStore=key=>currentVisual.textos?.[key]||'';
+const displayGenre=name=>Object.hasOwn(currentVisual.generos||{},name)?currentVisual.generos[name]:name;
+const supportURL=()=>'https://t.me/'+(textStore('suporte')||'dplaysuporteoficial');
+function artFor(slot){
+  const path=currentVisual.imagens?.[slot];
+  return typeof path==='string'&&path.startsWith('/catalogo/arte-dplay/')?'/dplay-api'+path:'';
 }
+function updateStoreText(selector,value){
+  const node=document.querySelector(selector);
+  if(!node)return;
+  if(!originalText.has(selector))originalText.set(selector,node.cloneNode(true));
+  if(value)node.textContent=value;
+  else node.replaceChildren(...originalText.get(selector).cloneNode(true).childNodes);
+}
+function configureStoreHeader(data){
+  const name=textStore('nome');
+  updateStoreText('.shop-brand strong',name);
+  updateStoreText('main h1.shop-sr',name);
+  updateStoreText('.footer strong',name);
+  updateStoreText('#etapa-confirmar .eyebrow',name?'✦ Checkout '+name:'');
+  updateStoreText('#mensagem-rodape',textStore('rodape'));
+  updateStoreText('#vip-title',textStore('vip')||(name?'Grupo VIP '+name:''));
+  updateStoreText('#shop-combo-title',textStore('combos'));
+  updateStoreText('#catalogo-titulo',textStore('catalogo'));
+  updateStoreText('#top-semana h2',textStore('destaque'));
+  updateStoreText('#neon-heading',name?'♡ Queridinhas da '+name:'');
+  updateStoreText('.state-support',name?'Falar com a '+name:'');
+  document.title=(name||'DPlay Series')+' | Sua próxima história começa aqui';
+  document.getElementById('pesquisar-series').placeholder=textStore('busca')||'Digite o nome da série';
+  document.querySelector('.shop-brand img').src=artFor('logo')||'./dplay-identidade.png';
+  for(const link of supportLinks)link.href=supportURL();
+  const notice=document.getElementById('aviso-loja');
+  notice.textContent=textStore('aviso');notice.hidden=!notice.textContent;
+  for(const [id,src] of [['banner-loja',data.capa_url?'/dplay-api'+data.capa_url:''],['banner-promocional',artFor('banner')]]){
+    const banner=document.getElementById(id),img=banner.querySelector('img');
+    banner.hidden=true;img.onload=()=>banner.hidden=false;img.onerror=()=>banner.hidden=true;
+    if(src)img.src=src;else img.removeAttribute('src');
+  }
+}
+function showActiveOffers(){
+  const visible=!catalogoReferencia;
+  document.getElementById('combos').hidden=!visible||!activeOffers.some(o=>o.unidade==='creditos');
+  document.getElementById('grupo-vip').hidden=!visible||!activeOffers.some(o=>o.unidade!=='creditos');
+}
+function renderOffers(data){
+  // Older servers expose just the four original prices during a rolling deployment.
+  const rows=data.ofertas??[
+    ['vip_dplay_1m','meses',1,'vip1m'],['vip_dplay_3m','meses',3,'vip3m'],
+    ['combo_5_10','creditos',5,'combo5'],['combo_7_15','creditos',7,'combo7']
+  ].map(([codigo,unidade,quantidade,key])=>({codigo,unidade,quantidade,centavos:data.precos[key]}));
+  activeOffers=rows.filter(o=>o.ativo!==false&&Number.isInteger(o.centavos)&&o.centavos>0&&Number.isInteger(o.quantidade)&&o.quantidade>0);
+  const plans=[],combos=[];
+  for(const o of activeOffers){
+    const {codigo,unidade,quantidade:n,centavos}=o;
+    const price=(centavos/100).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+    if(unidade==='creditos'){
+      const card=comboTemplate.cloneNode(true);
+      card.className='combo-ticket ticket-'+(combos.length%2+1);
+      card.href='./carteira.html#pacote-'+encodeURIComponent(codigo);
+      const unit=n===1?'série':'séries';
+      card.setAttribute('aria-label','Combo de '+n+' '+unit+' por '+price);
+      const caption=card.querySelector('.ticket-caption strong'),span=document.createElement('span');
+      span.textContent=unit;caption.replaceChildren(n+' ',span);
+      card.querySelector('.ticket-brand').textContent=textStore('nome')||'DPlay';
+      card.querySelector('.ticket-rank').textContent=String(combos.length+1);
+      card.querySelector('.ticket-price').textContent=price;
+      card.querySelector('img').src=artFor(codigo)||artFor('combos')||'./dplay-banner-premium.webp';
+      combos.push(card);
+    }else{
+      const periodo=n+' '+(n===1?(unidade==='dias'?'dia':'mês'):unidade);
+      const card=vipTemplate.cloneNode(true);
+      card.removeAttribute('onclick');
+      const capa=artFor(codigo)||artFor('vip');
+      card.querySelector('img').src=capa||'./dplay-banner-premium.webp';
+      card.querySelector('.vip-plan-copy strong').textContent=periodo;
+      card.querySelector('.vip-plan-copy b').textContent=price;
+      card.setAttribute('aria-label','VIP '+(textStore('nome')||'DPlay')+' · '+periodo+' por '+price);
+      card.addEventListener('click',()=>abrirCheckout(null,{codigo,periodo,centavos,preco:price,unidade,quantidade:n,capa}));
+      plans.push(card);
+    }
+  }
+  document.querySelector('.vip-plans').replaceChildren(...plans);
+  document.querySelector('.combo-posters').replaceChildren(...combos);
+  showActiveOffers();
+}
+async function carregarVitrine(){
+ const request=++storeRequest;
+ try{
+  const r=await fetch('/dplay-api/catalogo/loja/dplay',{cache:'no-store'});
+  if(!r.ok)throw Error();
+  const data=await r.json();
+  if(request!==storeRequest||data.loja!=='dplay'||data.versao===storeVersion)return;
+  const last=currentVisual;
+  currentVisual=data.visual||{};
+  configureStoreHeader(data);
+  renderOffers(data);
+  storeVersion=data.versao;
+  if(catalogoEstado==='ready'&&(JSON.stringify(last.generos)!==JSON.stringify(currentVisual.generos)||(last.textos?.comprar||'')!==textStore('comprar'))){
+    searchableSeries=searchableSeries.slice();filtrarSeries(false);
+  }
+  document.getElementById('erro-vitrine').hidden=true;
+ }catch{
+  if(storeVersion===-1)document.getElementById('erro-vitrine').hidden=false;
+ }
+}
+document.getElementById('rever-vitrine').addEventListener('click',carregarVitrine);
 carregarVitrine();
 window.addEventListener('pageshow',event=>{if(event.persisted)carregarVitrine()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)carregarVitrine()});
+setInterval(()=>{if(!document.hidden&&modal.hidden)carregarVitrine()},60000);
 const capaSerie=item=>API+'/catalogo/capa/'+encodeURIComponent(String(item.id))+(Number.isSafeInteger(item.capa_versao)&&item.capa_versao>0?'?v='+item.capa_versao:'');
 const valorSerie=serie=>(Number(serie?.preco_centavos||400)/100).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
 let vipSelecionado=false;
 let ultimoFocoCheckout=null;
 function abrirCheckout(serie=null,vip=false){
-  if(catalogoReferencia){location.href='https://t.me/dplaysuporteoficial';return;}
+  if(catalogoReferencia){location.href=supportURL();return;}
   pollGeneration++;
   const walletLink=document.getElementById('usar-creditos');
   walletLink.hidden=vip||!serie;
@@ -222,7 +321,7 @@ function abrirCheckout(serie=null,vip=false){
   serieSelecionada=serie;
   vipSelecionado=vip;
   const titulo=vip ? 'Grupo VIP DPlay · '+vip.periodo : (serie ? serie.titulo : 'Série selecionada');
-  const capa=vip ? './dplay-identidade.png' : (serie ? capaSerie(serie) : '');
+  const capa=vip ? (vip.capa||artFor('logo')||'./dplay-identidade.png') : (serie ? capaSerie(serie) : '');
   document.querySelector('.order-summary img').src=capa;
   document.querySelector('.order-summary img').alt='Capa de '+titulo;
   document.querySelector('.order-summary strong').textContent=titulo;
@@ -253,7 +352,11 @@ function abrirCheckout(serie=null,vip=false){
       if(!r.ok)throw Error();return r.json();
     }).then(plan=>{
       if(generation!==pollGeneration||modal.hidden)return;
-      if(plan.convites&&plan.vencimento){
+      if(!plan.planos?.some(p=>p[vip.unidade]===vip.quantidade && p.centavos===vip.centavos)){
+        payment.textContent='Oferta atualizada';
+        note.textContent='Esta oferta mudou. Feche e selecione uma oferta disponível.';
+        carregarVitrine();
+      }else if(plan.convites&&plan.vencimento){
         payment.disabled=false;note.textContent='Depois do Pix confirmado, abra o acesso ao grupo pelo Telegram.';
       }else{
         payment.textContent='VIP indisponível · '+vip.preco;
@@ -349,7 +452,7 @@ async function gerarPix(){
   const checkoutData=selectedVip?{produto:selectedVip.codigo}:(selectedSeries?{serie_id:selectedSeries.id}:{});
   checkoutData.valor_exibido=selectedVip?(selectedVip.centavos??(selectedVip.codigo==='vip_dplay_1m'?1499:3500)):(selectedSeries?.preco_centavos??400);
   const produto=selectedProduct;
-  if(!pedidoAtual||pedidoAtual.produto_local!==produto){
+  if(!pedidoAtual||pedidoAtual.produto_local!==produto||pedidoAtual.valor_centavos!==checkoutData.valor_exibido){
    const signedTelegramData=window.Telegram?.WebApp?.initData;
    if(signedTelegramData)checkoutData.init_data=signedTelegramData;
    const response=await fetch(API+'/publico/pedido',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(checkoutData)});
@@ -571,7 +674,7 @@ function createShopBrowser(options) {
       link.addEventListener('click', () => {dialog.close();options.reset();});
       list.append(link);
     }
-    const full = element('a','','Catálogo completo'); full.href = options.catalogAnchor;
+    const full = element('a','',textStore('catalogo')||'Catálogo completo'); full.href = options.catalogAnchor;
     full.addEventListener('click',() => dialog.close()); list.append(full); panel.append(list);
   }
   function rail(group) {
@@ -627,7 +730,7 @@ function createShopBrowser(options) {
       if (!grouped.has(name)) grouped.set(name,[]);
     }
     const collections = [...grouped].sort(([a,x],[b,y]) => Number(!x.length)-Number(!y.length) || Number(a==='Mais histórias')-Number(b==='Mais histórias') || a.localeCompare(b,'pt-BR'));
-    groups = collections.map(([name,items],i) => ({name,items,anchor:'categoria-'+(name==='HOT'?'hot':name==='LGBT+'?'lgbt':name==='Novela de frutas'?'novela-de-frutas':i+1)}));
+    groups = collections.map(([name,items],i) => ({name:displayGenre(name),items,anchor:'categoria-'+(name==='HOT'?'hot':name==='LGBT+'?'lgbt':name==='Novela de frutas'?'novela-de-frutas':i+1)}));
     const fragment = document.createDocumentFragment();
     for (const group of groups) fragment.append(rail(group));
     shelfArea.replaceChildren(fragment); syncCart();
@@ -665,7 +768,7 @@ const shopBrowser = createShopBrowser({
   details:(item,show)=>show(item), favorite,
   checkout(item,close) {
     const button=document.createElement('button'); button.type='button'; button.className='shop-primary';
-    button.textContent=catalogoReferencia?'Consultar':'Comprar agora';
+    button.textContent=catalogoReferencia?'Consultar':(textStore('comprar')||'Comprar agora');
     button.addEventListener('click',()=>{close(); abrirCheckout(item);}); return button;
   }
 });
@@ -752,7 +855,7 @@ function criarCardSerie(serie){
  const price=document.createElement('span');price.className='price';price.textContent=catalogoReferencia?'Consultar':valorSerie(serie);
  priceRow.append(caption,price);
  const button=document.createElement('button');button.className='buy';button.type='button';
- button.textContent=catalogoReferencia?'Consultar no Telegram':'Comprar agora';button.setAttribute('aria-label','Ver pedido de '+serie.titulo+' por '+valorSerie(serie));
+ button.textContent=catalogoReferencia?'Consultar no Telegram':(textStore('comprar')||'Comprar agora');button.setAttribute('aria-label','Ver pedido de '+serie.titulo+' por '+valorSerie(serie));
  button.addEventListener('click',()=>abrirCheckout(serie));
  const note=document.createElement('div');note.className='assurance';note.textContent=catalogoReferencia?'Confirme o título com o atendimento':'Liberada após a confirmação do Pix';
  info.append(title,genre,priceRow,button);if(!catalogoReferencia)info.append(shopBrowser.cartButton(serie));info.append(note);card.append(poster,info);
@@ -802,7 +905,7 @@ async function carregarCatalogoDplay(recebido=null){
    data={series:snapshot.series.map(item=>({id:item.id,titulo:item.title}))};catalogoReferencia=true;
   }
   document.getElementById('catalogo-referencia').hidden=!catalogoReferencia;
-  document.getElementById('combos').hidden=catalogoReferencia;document.getElementById('grupo-vip').hidden=catalogoReferencia;
+  showActiveOffers();
   const series=seriesDoCatalogo(data.series);
   searchableSeries=series;renderNeonShelf([]);document.getElementById('neon-ranking-status').textContent='Carregando os títulos mais vendidos…';document.getElementById('neon-discover').disabled=!series.length||catalogoReferencia;
   grade.replaceChildren();
