@@ -313,7 +313,7 @@ const valorSerie=serie=>(Number(serie?.preco_centavos||400)/100).toLocaleString(
 let vipSelecionado=false;
 let ultimoFocoCheckout=null;
 function abrirCheckout(serie=null,vip=false){
-  if(catalogoReferencia){location.href=supportURL();return;}
+  if(catalogoReferencia){location.href=typeof supportURL==='function'?supportURL():'https://t.me/dplaysuporteoficial';return;}
   pollGeneration++;
   const walletLink=document.getElementById('usar-creditos');
   walletLink.hidden=vip||!serie;
