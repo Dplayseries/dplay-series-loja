@@ -11,7 +11,7 @@
 </main><script>
 (async function(){
 'use strict';
-const API='https://dplay-series-api.onrender.com';
+const API='/dplay-api';
 const KEY='dplay_receipts_v1';
 const status=document.getElementById('status'), episodes=document.getElementById('episodes'), player=document.getElementById('player');
 const title=document.getElementById('title'), retry=document.getElementById('retry'), save=document.getElementById('save'), telegram=document.getElementById('telegram');
@@ -126,7 +126,7 @@ if(local.length){
  guide.textContent='Se comprou em outro aparelho, abra o link recebido na compra ou fale com o suporte.';
  for(const item of local){
   const button=document.createElement('button');button.className='episode';button.type='button';button.textContent='▶ '+String(item.titulo||'Minha série');
-  button.addEventListener('click',()=>location.assign(receiptUrl(item)));
+  button.addEventListener('click',()=>{location.assign(receiptUrl(item));location.reload();});
   purchases.append(button);
  }
  return;
